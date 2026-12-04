@@ -1,0 +1,27 @@
+<h2>{{ bikeParkingLotId === null ? 'Create Bike Parking Lot' : 'Update Bike Parking Lot'}}</h2>
+
+<form [formGroup] = "bikeParkingLotForm" (ngSubmit) = "submit()">
+    <label>Name</label>
+    <input type="text" formControlName="name">
+    
+    <label>Capacity</label>
+    <input type="number" formControlName="capacity">
+
+    <label>Description</label>
+    <input type="text" formControlName="description">
+
+    <div formGroupName="coordinate">
+        <h3>Coordinate</h3>
+
+        <label>Latitude</label>
+        <input type="text" inputmode="decimal" formControlName="latitude"/>
+
+        <label>Longitude</label>
+        <input type="text" inputmode="decimal" formControlName="longitude"/>
+    </div>
+
+
+    <button type="submit" [disabled]="bikeParkingLotForm.invalid">
+        Save
+    </button>
+</form>
