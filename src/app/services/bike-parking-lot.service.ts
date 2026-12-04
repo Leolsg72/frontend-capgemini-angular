@@ -1,0 +1,30 @@
+import { Injectable, inject } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+import { Observable } from "rxjs";
+
+import { Parking } from "../models/parking";
+import { BikeParkingLotCreationDto } from "../models/creation-dto/bike-parking-lot-create.dto";
+
+@Injectable({
+    providedIn: 'root'
+})
+export class BikeParkingLotService {
+    private http = inject(HttpClient);
+
+    private apiUrl = 'http://localhost:8080/api/bikeparkinglot';
+
+    //Create a Bike Parking Lot
+    create(dto: BikeParkingLotCreationDto): Observable<Parking> {
+        return this.http.post<Parking>(this.apiUrl, dto);
+    }
+
+    //Update a Bike parking Lot
+    update(id: number, dto: Parking): Observable<Parking> {
+        return this.http.put<Parking>(`${this.apiUrl}/${id}`, dto);
+    }
+
+    //get a Bike Parking lot using is id
+    getById(id: number): Observable<Parking> {
+        return this.http.get<Parking>(`${this.apiUrl}/${id}`);
+    }
+}
