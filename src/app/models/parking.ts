@@ -3,9 +3,9 @@ import { Reservation } from "./reservation";
 
 export interface Parking {
     id: number;
-    name: String;
+    name: string;
     capacity: number;
-    description: String;
+    description: string;
     coordinate: Coordinate;
     reservations: Reservation[];
 }
