@@ -15,10 +15,10 @@ import { ActivatedRoute, Router } from "@angular/router";
 @Component({
     selector: 'app-user-form',
     imports: [ReactiveFormsModule],
-    templateUrl: './user-form.html',
-    styleUrl: './user-form.css',
+    templateUrl: './user-form.component.html',
+    styleUrl: './user-form.component.css',
 })
-export class UserForm {
+export class UserFormComponent implements OnInit {
     private fb = inject(FormBuilder);
     private userService = inject(UserService);
     private route = inject(ActivatedRoute);
