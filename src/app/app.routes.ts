@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { BikeParkingLotFormComponent } from './bike-parking-lots/bike-parking-lot-form/bike-parking-lot-form.component';
 import { UserFormComponent } from './user-form/user-form.component';
+import { LoginComponent } from './component/auth/login.component';
 
 export const routes: Routes = [
 
@@ -30,4 +31,9 @@ export const routes: Routes = [
           path: 'user/:id/edit',
           component: UserFormComponent
       },
+
+    {
+        path: 'login',
+        component: LoginComponent
+   },
 ];

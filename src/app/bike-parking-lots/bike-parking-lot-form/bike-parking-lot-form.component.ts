@@ -38,7 +38,7 @@ export class BikeParkingLotFormComponent implements OnInit {
 
         coordinate: this.fb.nonNullable.group({
             id: this.fb.control<number | null>(null),
-            parking_id: this.fb.control<number | null>(null),
+            parkingId: this.fb.control<number | null>(null),
             latitude: ['0', [
                 Validators.required,
                 Validators.min(-90),
@@ -72,7 +72,7 @@ export class BikeParkingLotFormComponent implements OnInit {
                         description: bikeParkingLot.description,
                         coordinate: {
                             id: bikeParkingLot.coordinate.id,
-                            parking_id: bikeParkingLot.coordinate.parking_id,
+                            parkingId: bikeParkingLot.coordinate.parkingId,
                             latitude: bikeParkingLot.coordinate.latitude,
                             longitude: bikeParkingLot.coordinate.longitude
                         },

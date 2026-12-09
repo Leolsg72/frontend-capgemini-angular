@@ -1,6 +1,6 @@
 export interface Coordinate {
     id: number | null;
-    parking_id: number | null;
+    parkingId: number | null;
     latitude: string;
     longitude: string;
 }
