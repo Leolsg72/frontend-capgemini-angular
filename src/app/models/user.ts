@@ -2,10 +2,10 @@ import { Reservation } from "./reservation";
 
 export interface User {
     id: number;
-    firstName: String;
-    lastName: String;
-    email: String;
-    username: String;
-    password: String;
+    firstName: string;
+    lastName: string;
+    email: string;
+    username: string;
+    password: string;
     reservations: Reservation[];
 }

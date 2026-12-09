@@ -1,0 +1,22 @@
+<h2>{{ userId === null ? 'Create User' : 'Update User'}}</h2>
+
+<form [formGroup] = "userForm" (ngSubmit) = "submit()">
+  <label>Firstname</label>
+  <input type="text" formControlName="firstName">
+
+  <label>Lastname</label>
+  <input type="text" formControlName="lastName">
+
+  <label>Email</label>
+  <input type="text" formControlName="email">
+
+  <label>Username</label>
+  <input type="text" formControlName="username">
+
+  <label>Password</label>
+  <input type="text" formControlName="password">
+
+  <button type="submit" [disabled]="userForm.invalid">
+    Save
+  </button>
+</form>

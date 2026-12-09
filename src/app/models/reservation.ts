@@ -1,9 +1,9 @@
 export interface Reservation {
     id: number;
     userId: number;
-    username: String;
+    username: string;
     parkingId: number;
-    parkingName: String;
+    parkingName: string;
     quantity: number;
     startDate: Date;
     endDate: Date;
