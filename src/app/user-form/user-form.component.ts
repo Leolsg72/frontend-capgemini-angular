@@ -29,7 +29,7 @@ export class UserFormComponent implements OnInit {
     userId: number | null = null;
 
     //Regex for the password : at least one lowercase, one uppercase, one digit, one special character and at least one element in the password
-    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=/\\[\]~`]).+$/;
+    private readonly passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=/\\[\]~`]).+$/;
 
     //Form
     userForm = this.fb.nonNullable.group({
@@ -37,14 +37,14 @@ export class UserFormComponent implements OnInit {
 
         lastName: ['', Validators.required],
 
-        email: ['', [Validators.required, Validators.email],
+        email: ['', [Validators.required, Validators.email]],
 
         username: ['', Validators.required],
 
         password: ['', [Validators.required,
           Validators.minLength(8),
           Validators.maxLength(100),
-          Validators.pattern(passwordPattern)]],
+          Validators.pattern(this.passwordPattern)]],
 
         reservations: this.fb.nonNullable.control<Reservation[]>([])
     })

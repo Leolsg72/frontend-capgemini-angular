@@ -11,10 +11,10 @@ import { BikeParkingLotCreationDto } from "../models/creation-dto/bike-parking-l
 export class BikeParkingLotService {
     private http = inject(HttpClient);
 
-    private apiUrl = 'http://localhost:8080/api/bikeparkinglot';
+    private apiUrl = 'http://localhost:8080/api/bike-parking-lot';
 
     //Create a Bike Parking Lot
-    create(dto: BikeParkingLotCreationDto): Observable<Parking> {
+    create(dto: Parking): Observable<Parking> {
         return this.http.post<Parking>(this.apiUrl, dto);
     }
 
