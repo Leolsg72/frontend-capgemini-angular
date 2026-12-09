@@ -31,7 +31,6 @@ export const routes: Routes = [
           path: 'user/:id/edit',
           component: UserFormComponent
       },
-    },
 
     {
         path: 'login',
