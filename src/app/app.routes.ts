@@ -8,6 +8,12 @@ export const routes: Routes = [
     //-------------------------------------- Bike Parking Lot ------------------------------------
     // Creation Form Bike parking lot
     {
+        path: 'bikeparkinglot',
+        component: BikeParkingLotFormComponent
+    },
+
+    // Creation Form Bike parking lot
+    {
         path: 'bikeparkinglot/new',
         component: BikeParkingLotFormComponent
     },
@@ -19,6 +25,12 @@ export const routes: Routes = [
     },
 
   //------------------------------------------ User ---------------------------------------------
+      // Creation Form User
+            {
+                path: 'user',
+                component: UserFormComponent
+            },
+
       // Creation Form User
       {
           path: 'user/new',

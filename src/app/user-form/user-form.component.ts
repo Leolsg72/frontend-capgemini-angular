@@ -29,22 +29,22 @@ export class UserFormComponent implements OnInit {
     userId: number | null = null;
 
     //Regex for the password : at least one lowercase, one uppercase, one digit, one special character and at least one element in the password
-    const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=/\\[\]~`]).+$/;
+    private readonly passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=/\\[\]~`]).+$/;
 
     //Form
     userForm = this.fb.nonNullable.group({
-        firstName: ['', Validators.required],
+        first_name: ['', Validators.required],
 
-        lastName: ['', Validators.required],
+        last_name: ['', Validators.required],
 
-        email: ['', [Validators.required, Validators.email],
+        email: ['', [Validators.required, Validators.email]],
 
         username: ['', Validators.required],
 
         password: ['', [Validators.required,
           Validators.minLength(8),
           Validators.maxLength(100),
-          Validators.pattern(passwordPattern)]],
+          Validators.pattern(this.passwordPattern)]],
 
         reservations: this.fb.nonNullable.control<Reservation[]>([])
     })
@@ -61,8 +61,8 @@ export class UserFormComponent implements OnInit {
                 user => {
                     //fil the form
                     this.userForm.patchValue({
-                        firstName: user.firstName,
-                        lastName: user.lastName,
+                        first_name: user.first_name,
+                        last_name: user.last_name,
                         email: user.email,
                         username: user.username,
                         password: user.password,
