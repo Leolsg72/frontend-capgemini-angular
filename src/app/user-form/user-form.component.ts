@@ -33,9 +33,9 @@ export class UserFormComponent implements OnInit {
 
     //Form
     userForm = this.fb.nonNullable.group({
-        first_name: ['', Validators.required],
+        firstName: ['', Validators.required],
 
-        last_name: ['', Validators.required],
+        lastName: ['', Validators.required],
 
         email: ['', [Validators.required, Validators.email]],
 
@@ -61,8 +61,8 @@ export class UserFormComponent implements OnInit {
                 user => {
                     //fil the form
                     this.userForm.patchValue({
-                        first_name: user.first_name,
-                        last_name: user.last_name,
+                        firstName: user.firstName,
+                        lastName: user.lastName,
                         email: user.email,
                         username: user.username,
                         password: user.password,
