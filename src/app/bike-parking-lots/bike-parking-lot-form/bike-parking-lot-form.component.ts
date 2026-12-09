@@ -37,8 +37,8 @@ export class BikeParkingLotFormComponent implements OnInit {
         description: ['', Validators.required],
 
         coordinate: this.fb.nonNullable.group({
-            id: [0],
-            parking_id: [0],
+            id: this.fb.control<number | null>(null),
+            parking_id: this.fb.control<number | null>(null),
             latitude: ['0', [
                 Validators.required,
                 Validators.min(-90),
@@ -95,7 +95,10 @@ export class BikeParkingLotFormComponent implements OnInit {
 
         if (this.bikeParkingLotId === null) {
             // Creation
-            const dto: BikeParkingLotCreationDto = values;
+            const dto: Parking = {
+                id: null,
+                ...values
+            };
 
             this.bikeParkingLotService.create(dto).subscribe(() => {
                 this.router.navigate(['/bikeparkinglot']);
