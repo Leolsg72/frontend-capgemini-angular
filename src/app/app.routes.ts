@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { BikeParkingLotFormComponent } from './bike-parking-lots/bike-parking-lot-form/bike-parking-lot-form.component';
 import { UserFormComponent } from './user-form/user-form.component';
 import { LoginComponent } from './component/auth/login.component';
+import { BikeParkingLotsListComponent } from './bike-parking-lots/bike-parking-lots-list/bike-parking-lots-list.component';
 
 export const routes: Routes = [
 
@@ -9,14 +10,20 @@ export const routes: Routes = [
     //-------------------------------------- Bike Parking Lot ------------------------------------
     // Creation Form Bike parking lot
     {
-        path: 'bikeparkinglot/new',
+        path: 'bike-parking-lot/new',
         component: BikeParkingLotFormComponent
     },
 
     // Update Form Bike Parking Lot
     {
-        path: 'bikeparkinglot/:id/edit',
+        path: 'bike-parking-lot/:id/edit',
         component: BikeParkingLotFormComponent
+    },
+
+    // List parking lots
+    {
+        path: 'bike-parking-lot/list',
+        component: BikeParkingLotsListComponent
     },
 
   //------------------------------------------ User ---------------------------------------------
