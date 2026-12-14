@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { BikeParkingLotFormComponent } from './bike-parking-lots/bike-parking-lot-form/bike-parking-lot-form.component';
-import { UserFormComponent } from './user-form/user-form.component';
+import { BikeParkingLotFormComponent } from './component/bike-parking-lots/bike-parking-lot-form/bike-parking-lot-form.component';
+import { UserFormComponent } from './component/user/user-form/user-form.component';
 import { LoginComponent } from './component/auth/login.component';
-import { BikeParkingLotsListComponent } from './bike-parking-lots/bike-parking-lots-list/bike-parking-lots-list.component';
+import { BikeParkingLotsListComponent } from './component/bike-parking-lots/bike-parking-lots-list/bike-parking-lots-list.component';
 
 export const routes: Routes = [
 

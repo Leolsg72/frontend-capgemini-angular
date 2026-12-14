@@ -1,7 +1,7 @@
 import {Component, inject} from '@angular/core';
 import {MatTableModule} from '@angular/material/table';
 
-import { BikeParkingLotService } from '../../services/bike-parking-lot.service';
+import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
 
 import { map } from 'rxjs';
 

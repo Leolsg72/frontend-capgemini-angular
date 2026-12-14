@@ -5,10 +5,10 @@ import {
     Validators
 } from '@angular/forms';
 
-import { BikeParkingLotService } from '../../services/bike-parking-lot.service';
-import { BikeParkingLotCreationDto } from "../../models/creation-dto/bike-parking-lot-create.dto";
-import { Parking } from "../../models/parking";
-import { Reservation } from "../../models/reservation";
+import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
+import { BikeParkingLotCreationDto } from "../../../models/creation-dto/bike-parking-lot-create.dto";
+import { Parking } from "../../../models/parking";
+import { Reservation } from "../../../models/reservation";
 
 import { ActivatedRoute, Router } from "@angular/router";
 
