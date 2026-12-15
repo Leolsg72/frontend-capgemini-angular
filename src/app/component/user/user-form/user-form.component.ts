@@ -5,10 +5,10 @@ import {
     Validators
 } from '@angular/forms';
 
-import { UserService } from '../services/user.service';
-import { UserCreationDto } from "../models/creation-dto/user-create.dto";
-import { User } from "../models/user";
-import { Reservation } from "../models/reservation";
+import { UserService } from '../../../services/user.service';
+import { UserCreationDto } from "../../../models/creation-dto/user-create.dto";
+import { User } from "../../../models/user";
+import { Reservation } from "../../../models/reservation";
 
 import { ActivatedRoute, Router } from "@angular/router";
 

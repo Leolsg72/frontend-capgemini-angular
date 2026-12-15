@@ -3,7 +3,7 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 
 import { Parking } from "../models/parking";
-import { BikeParkingLotCreationDto } from "../models/creation-dto/bike-parking-lot-create.dto";
+import { Page } from "../models/page";
 
 @Injectable({
     providedIn: 'root'
@@ -26,5 +26,9 @@ export class BikeParkingLotService {
     //get a Bike Parking lot using is id
     getById(id: number): Observable<Parking> {
         return this.http.get<Parking>(`${this.apiUrl}/${id}`);
+    }
+
+    getAll():Observable<Page<Parking>> {
+        return this.http.get <Page<Parking>> (this.apiUrl)
     }
 }
