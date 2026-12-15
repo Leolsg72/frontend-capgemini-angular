@@ -94,6 +94,9 @@ export class UserFormComponent implements OnInit {
             // Update
             const dto: User = {
                 id: this.userId,
+                // j'ai rajouté le role en brut ici pour que ca fonctionne chez moi
+                // mais il faudrait mettre un truc qui permet à l'admin de choisir le role user ou admin à la création/update
+                role: "ROLE_USER",
                 ...values
             };
 

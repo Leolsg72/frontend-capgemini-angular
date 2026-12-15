@@ -8,4 +8,5 @@ export interface User {
     username: string;
     password: string;
     reservations: Reservation[];
+    role: "ROLE_USER" | "ROLE_ADMIN";
 }
