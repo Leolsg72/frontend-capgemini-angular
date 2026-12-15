@@ -4,6 +4,8 @@ import { UserFormComponent } from './component/user/user-form/user-form.componen
 import { LoginComponent } from './component/auth/login.component';
 import { BikeParkingLotsListComponent } from './component/bike-parking-lots/bike-parking-lots-list/bike-parking-lots-list.component';
 
+import { UserList } from './user-list/user-list';
+
 export const routes: Routes = [
 
 
@@ -30,7 +32,7 @@ export const routes: Routes = [
       // Creation Form User
             {
                 path: 'user',
-                component: UserFormComponent
+                component: UserList
             },
 
       // Creation Form User
