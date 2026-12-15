@@ -28,6 +28,12 @@ export const routes: Routes = [
 
   //------------------------------------------ User ---------------------------------------------
       // Creation Form User
+            {
+                path: 'user',
+                component: UserFormComponent
+            },
+
+      // Creation Form User
       {
           path: 'user/new',
           component: UserFormComponent
