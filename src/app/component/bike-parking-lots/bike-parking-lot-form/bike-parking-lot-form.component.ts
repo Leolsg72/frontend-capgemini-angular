@@ -31,7 +31,7 @@ export class BikeParkingLotFormComponent implements OnInit {
     //Form
     bikeParkingLotForm = this.fb.nonNullable.group({
         name: ['', Validators.required],
-        
+
         capacity: [1,[ Validators.required, Validators.min(1)]],
 
         description: ['', Validators.required],
@@ -111,7 +111,7 @@ export class BikeParkingLotFormComponent implements OnInit {
             };
 
             this.bikeParkingLotService.update(this.bikeParkingLotId, dto).subscribe(() => {
-                this.router.navigate(['/bikeparkinglot'])
+                this.router.navigate(['/bike-parking-lot/list'])
             })
         }
     }
