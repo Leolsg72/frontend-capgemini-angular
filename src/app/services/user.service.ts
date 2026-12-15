@@ -5,13 +5,15 @@ import { Observable } from "rxjs";
 import { User } from "../models/user";
 import { UserCreationDto } from "../models/creation-dto/user-create.dto";
 
+import { Page } from "../models/page";
+
 @Injectable({
     providedIn: 'root'
 })
 export class UserService {
     private http = inject(HttpClient);
 
-    private apiUrl = 'http://localhost:8080/api/user';
+    private apiUrl = 'http://localhost:8080/api/users';
 
     //Create a User
     create(dto: UserCreationDto): Observable<User> {
@@ -26,5 +28,9 @@ export class UserService {
     //get a User using his/her id
     getById(id: number): Observable<User> {
         return this.http.get<User>(`${this.apiUrl}/${id}`);
+    }
+
+    getAll():Observable<Page<User>> {
+        return this.http.get<Page<User>>(this.apiUrl);
     }
 }
