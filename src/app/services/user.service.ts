@@ -30,6 +30,11 @@ export class UserService {
         return this.http.get<User>(`${this.apiUrl}/${id}`);
     }
 
+    //get the connected user
+    getMe(): Observable<User> {
+        return this.http.get<User>(`${this.apiUrl}/me`)
+    }
+
     getAll():Observable<Page<User>> {
         return this.http.get<Page<User>>(this.apiUrl);
     }
