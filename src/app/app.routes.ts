@@ -10,6 +10,7 @@ import { authenticatedGuard } from './guards/authenticated-guard';
 import { guestGuard } from './guards/guest-guard';
 
 import { Map } from './component/map/map';
+import { ReservationFormComponent } from './component/reservation/reservation-form/reservation-form.component';
 
 export const routes: Routes = [
 
@@ -83,4 +84,18 @@ export const routes: Routes = [
         component: Profil
     },
     */
+
+    //------------------------------------------ Reservation ---------------------------------------------
+   // Creation Form Reservation
+    {
+        path: 'reservation/new',
+        component: ReservationFormComponent
+    },
+   
+    // Update Form Reservation
+    {
+        path: 'reservation/:id/edit',
+        component: ReservationFormComponent
+    },
+
 ];

@@ -1,10 +1,11 @@
 export interface Reservation {
-    id: number;
-    userId: number;
+    id: number | null;
+    userId: number | null;
     username: string;
-    parkingId: number;
+    userEmail: string;
+    parkingId: number | null;
     parkingName: string;
     quantity: number;
-    startDate: Date;
-    endDate: Date;
+    startDate: string;
+    endDate: string;
 }
