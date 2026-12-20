@@ -1,0 +1,67 @@
+
+<div class="login-container">
+    <div class="login-card">
+        <h1>Se connecter</h1>
+        <p class="subtitle">Connectez vous à votre compte</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+
+            <div class="form-group">
+                <label for="email">Email</label>
+
+                <input
+                    id="email"
+                    type="email"
+                    formControlName="email"
+                    placeholder="exemple@email.com"
+                    autocomplete="email"
+                />
+
+                <div
+                    class="validation-error"
+                    *ngIf="email?.touched && email?.errors">
+
+                    <span *ngIf="email?.errors?.['required']">Email obligatoire.</span>
+                    <span *ngIf="email?.errors?.['email']">Renseignez un email valide.</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot du passe</label>
+
+                <input
+                    id="password"
+                    type="password"
+                    formControlName="password"
+                    placeholder="Votre mot de passe"
+                    autocomplete="current-password"
+                />
+
+                <div
+                    class="validation-error"
+                    *ngIf="password?.touched && password?.errors">
+
+                    <span *ngIf="password?.errors?.['required']">Mot de passe obligatoire.</span>
+                </div>
+            </div>
+
+            <div
+                class="error-message"
+                *ngIf="errorMessage()">
+
+                {{ errorMessage() }}
+            </div>
+
+            <button type="submit" [disabled]="isLoading()">
+
+                <span *ngIf="!isLoading()">Se connecter</span>
+                <span *ngIf="isLoading()">Connexion</span>
+            </button>
+
+        </form>
+
+        <p class="register-link">Toujours pas de compte ?
+            <a routerLink="/register">Créer un compte</a>
+        </p>
+    </div>
+</div>

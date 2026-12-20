@@ -1,0 +1,38 @@
+
+<nav class="navbar">
+
+    <a routerLink="/" class="navbar-brand">LoueTonParkingTours</a>
+
+    @if (!authService.isLoadingSession()) {
+
+        <div class="navbar-links">
+
+            @if (authService.isLoggedIn()) {
+
+                <a routerLink="/map" routerLinkActive="active">Carte</a>
+                <a routerLink="/reservation/list" routerLinkActive="active">Réservations</a>
+                <a routerLink="/bike-parking-lot/list" routerLinkActive="active">Parkings</a>
+
+                @if (authService.isAdmin()) {
+                    <a routerLink="/user/list" routerLinkActive="active">Utilisateurs</a>
+                }
+
+                <a routerLink="/profil" routerLinkActive="active">Profil</a>
+            }
+
+        </div>
+
+        <div class="navbar-actions">
+
+            @if (authService.isLoggedIn()) {
+
+                <button class="logout-button" (click)="logout()">Se déconnecter</button>
+
+            } @else {
+
+                <a routerLink="/login" class="login-button">Se connecter</a>
+            }
+
+        </div>
+    }
+</nav>

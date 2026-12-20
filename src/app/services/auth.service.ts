@@ -1,59 +1,105 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, tap, catchError, switchMap, map, finalize } from 'rxjs';
+
 import { AuthResponse } from '../models/auth-response';
+import { LoginRequest } from '../models/login-request';
+import { User } from '../models/user';
 
 @Injectable({
-  providedIn: 'root'
+providedIn: 'root'
 })
 export class AuthService {
 
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+    private readonly apiUrl = 'http://localhost:8080/api/auth';
+    private http = inject(HttpClient);
 
-  constructor(private http: HttpClient) {}
+    readonly currentUser = signal<User | null>(null);
 
-  login(credentials: {
-    email: string;
-    password: string;
-  }): Observable<AuthResponse> {
+    readonly isLoadingSession = signal(true);
+    readonly isLoggedIn = computed(() => this.currentUser() !== null);
+    readonly isAdmin = computed(() => this.currentUser()?.role === 'ROLE_ADMIN');
 
-    return this.http.post<AuthResponse>(
-      `${this.apiUrl}/login`,
-      credentials
-    ).pipe(
-      tap(response => this.saveToken(response))
-    );
-  }
+    login(loginRequest: LoginRequest): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(`${this.apiUrl}/login`, loginRequest)
+        .pipe(
+            tap(response => this.saveToken(response)),
+            switchMap(response =>
+                this.loadCurrentUser().pipe(
+                    map(() => response)
+                )
+            )
+        );
+    }
 
-  register(user: any): Observable<AuthResponse> {
+    register(user: User): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(`${this.apiUrl}/register`, user)
+        .pipe(
+            tap(response => this.saveToken(response)),
+            switchMap(response =>
+                this.loadCurrentUser().pipe(
+                    map(() => response)
+                )
+            )
+        );
+    }
 
-    return this.http.post<AuthResponse>(
-      `${this.apiUrl}/register`,
-      user
-    ).pipe(
-      tap(response => this.saveToken(response))
-    );
-  }
+    getMe(): Observable<User> {
+        return this.http.get<User>(`${this.apiUrl}/me`);
+    }
 
-  private saveToken(response: AuthResponse): void {
-    localStorage.setItem('token', response.token);
-    localStorage.setItem('email', response.email);
-    localStorage.setItem('role', response.role);
-    localStorage.setItem('id', response.id.toString());
-  }
+    updateMe(user: User): Observable<User> {
+        return this.http.put<User>(`${this.apiUrl}/me`, user);
+    }
 
-  getToken(): string | null {
-    return localStorage.getItem('token');
-  }
+    deleteMe() : Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/me`);
+    }
 
-  isAuthenticated(): boolean {
-    return this.getToken() !== null;
-  }
+    loadCurrentUser(): Observable<User | null> {
+        if (!this.getToken()) {
+            this.clearSession();
+            this.isLoadingSession.set(false);
+            return of(null);
+        }
 
-  logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('email');
-    localStorage.removeItem('role');
-    localStorage.removeItem('id');
-  }
+        this.isLoadingSession.set(true);
+
+        return this.getMe().pipe(
+            tap(user => { this.currentUser.set(user); }),
+            map(user => user),
+            catchError(() => {
+                this.clearSession();
+                return of(null);
+            }),
+            finalize(() => {
+                this.isLoadingSession.set(false);
+            })
+        );
+    }
+
+    private saveToken(response: AuthResponse): void {
+        localStorage.setItem('token', response.token);
+        localStorage.setItem('email', response.email);
+        localStorage.setItem('role', response.role);
+        localStorage.setItem('id', response.id.toString());
+    }
+
+    getToken(): string | null {
+        return localStorage.getItem('token');
+    }
+
+    private clearSession(): void {
+        localStorage.removeItem('token');
+        localStorage.removeItem('email');
+        localStorage.removeItem('role');
+        localStorage.removeItem('id');
+
+        this.currentUser.set(null);
+    }
+
+    logout(): void {
+        this.clearSession();
+        this.isLoadingSession.set(false);
+    }
 }

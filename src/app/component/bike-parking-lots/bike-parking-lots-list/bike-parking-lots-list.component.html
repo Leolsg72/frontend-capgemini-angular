@@ -50,7 +50,7 @@
 
             <tr mat-row
                 *matRowDef="let row; columns: displayedColumns;"
-                [routerLink]="['/bike-parking-lot', row.id, 'edit']">
+                (click)="onParkingClick(row.id)">
             </tr>
 
         </table>
