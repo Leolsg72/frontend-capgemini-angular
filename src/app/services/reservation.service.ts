@@ -3,6 +3,7 @@ import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 
 import { Reservation } from "../models/reservation";
+import { Page } from "../models/page";
 
 @Injectable({
     providedIn: 'root'
@@ -25,6 +26,15 @@ export class ReservationService {
     // Delete a reservation
     delete(id: number): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
+
+    //get a Rervation using his/her id
+    getById(id: number): Observable<Reservation> {
+        return this.http.get<Reservation>(`${this.apiUrl}/${id}`);
+    }
+
+    getAll():Observable<Page<Reservation>> {
+        return this.http.get<Page<Reservation>>(this.apiUrl);
     }
 
 }
