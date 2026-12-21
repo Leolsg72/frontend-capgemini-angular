@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { MatInputModule } from '@angular/material/input';
 import {
     FormBuilder,
@@ -62,8 +62,8 @@ export class ReservationFormComponent implements OnInit {
     
     reservation: Reservation | null = null;
 
-    reservationUserName: string | null = null;
-    reservationUserEmail: string | null = null;
+    reservationUserName = signal<string | null>(null);
+    reservationUserEmail = signal<string | null>(null);
 
     reservationUser: User | null = null;
 
@@ -150,17 +150,19 @@ export class ReservationFormComponent implements OnInit {
                         this.reservation = reservation;
 
                         // Find the user name of the user related to this reservation (no username info in the reservation object)
-                        this.reservationUser = this.users.find(
-                            user => user.id === reservation.userId
-                        )?? null;
+                        if (reservation.userId !== null){
+                            this.userService.getById(reservation.userId).subscribe({
+                                next: (user) => {
 
-                        if (!this.reservationUser) {
-                            console.error('Utilisateur introuvable');
-                            return; 
-                        } 
-
-                        this.reservationUserName = this.reservationUser.username;
-                        this.reservationUserEmail = this.reservationUser.email;
+                                    // Update signals
+                                    this.reservationUserName.set(user.username);
+                                    this.reservationUserEmail.set(user.email);     
+                                },
+                                error: (error) => {
+                                    console.error(`No user with the id : ${reservation.userId}.`, error);
+                                }
+                            })  
+                        }
                         
                         // File out the form with all the information of the reservation
                         this.reservationForm.patchValue({
@@ -188,8 +190,8 @@ export class ReservationFormComponent implements OnInit {
                         }
 
                         // Retrieve the reservation owner's username
-                        this.reservationUserName = userMe.username;
-                        this.reservationUserEmail = userMe.email
+                        this.reservationUserName.set(userMe.username);
+                        this.reservationUserEmail.set(userMe.email);
 
                         this.reservationForm.patchValue({
                             userId: this.reservation.userId,

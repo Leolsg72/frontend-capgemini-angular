@@ -32,8 +32,8 @@
         <!-- UPDATE: Display only -->
         <label>User</label>
         <p class="readonly-value">
-            @if (reservationUserName && reservationUserEmail) {
-                {{ reservationUserName }} ({{ reservationUserEmail }})
+            @if (reservationUserName() && reservationUserEmail()) {
+                {{ reservationUserName() }} ({{ reservationUserEmail() }})
             } @else {
                 Loading...
             }
