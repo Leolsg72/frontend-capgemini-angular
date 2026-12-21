@@ -254,7 +254,7 @@ export class ReservationFormComponent implements OnInit {
 
 
             this.reservationService.create(dto).subscribe(() => {
-                this.router.navigate(['/reservation/list'])
+                this.router.navigate(['/reservations'])
             })
         } else {
             // Update
@@ -278,7 +278,7 @@ export class ReservationFormComponent implements OnInit {
             };
 
             this.reservationService.update(this.reservationId, dto).subscribe(() => {
-                this.router.navigate(['/reservation/list'])
+                this.router.navigate(['/reservations'])
             })
         }
     }
