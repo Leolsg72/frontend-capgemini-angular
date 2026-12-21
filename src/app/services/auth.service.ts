@@ -11,7 +11,8 @@ providedIn: 'root'
 })
 export class AuthService {
 
-    private readonly apiUrl = 'http://localhost:8080/api/auth';
+    private readonly authApiUrl = 'http://localhost:8080/api/auth';
+    private readonly userApiUrl = 'http://localhost:8080/api/users';
     private http = inject(HttpClient);
 
     readonly currentUser = signal<User | null>(null);
@@ -21,7 +22,7 @@ export class AuthService {
     readonly isAdmin = computed(() => this.currentUser()?.role === 'ROLE_ADMIN');
 
     login(loginRequest: LoginRequest): Observable<AuthResponse> {
-        return this.http.post<AuthResponse>(`${this.apiUrl}/login`, loginRequest)
+        return this.http.post<AuthResponse>(`${this.authApiUrl}/login`, loginRequest)
         .pipe(
             tap(response => this.saveToken(response)),
             switchMap(response =>
@@ -33,7 +34,7 @@ export class AuthService {
     }
 
     register(user: User): Observable<AuthResponse> {
-        return this.http.post<AuthResponse>(`${this.apiUrl}/register`, user)
+        return this.http.post<AuthResponse>(`${this.authApiUrl}/register`, user)
         .pipe(
             tap(response => this.saveToken(response)),
             switchMap(response =>
@@ -45,15 +46,15 @@ export class AuthService {
     }
 
     getMe(): Observable<User> {
-        return this.http.get<User>(`${this.apiUrl}/me`);
+        return this.http.get<User>(`${this.userApiUrl}/me`);
     }
 
     updateMe(user: User): Observable<User> {
-        return this.http.put<User>(`${this.apiUrl}/me`, user);
+        return this.http.put<User>(`${this.userApiUrl}/me`, user);
     }
 
     deleteMe() : Observable<void> {
-        return this.http.delete<void>(`${this.apiUrl}/me`);
+        return this.http.delete<void>(`${this.userApiUrl}/me`);
     }
 
     loadCurrentUser(): Observable<User | null> {

@@ -2,7 +2,7 @@ import {AfterViewInit, Component, ViewChild,inject, OnInit} from '@angular/core'
 import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
 import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
 
@@ -16,7 +16,7 @@ import { AuthService } from '../../../services/auth.service';
     standalone: true,
     styleUrl: './bike-parking-lots-list.component.css',
     templateUrl: './bike-parking-lots-list.component.html',
-    imports: [MatTableModule, MatPaginatorModule, RouterLink]
+    imports: [MatTableModule, MatPaginatorModule]
 })
 
 export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
