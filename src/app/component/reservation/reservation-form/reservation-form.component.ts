@@ -18,6 +18,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { ReservationService } from "../../../services/reservation.service";
 import { UserService } from "../../../services/user.service";
 import { BikeParkingLotService } from "../../../services/bike-parking-lot.service";
+import { AuthService } from "../../../services/auth.service";
 
 // Validation for date filed 
 export const dateOrderValidator: ValidatorFn = (
@@ -52,6 +53,7 @@ export class ReservationFormComponent implements OnInit {
     private fb = inject(FormBuilder);
     private reservationService = inject(ReservationService);
     private userService = inject(UserService);
+    private authService = inject(AuthService);
     private bikeParkingLotService = inject(BikeParkingLotService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
@@ -102,11 +104,10 @@ export class ReservationFormComponent implements OnInit {
     ngOnInit(): void {
 
         // Gether information about the user role from the local storage
-        this.connectedUserRole = localStorage.getItem('role');
-        if (this.connectedUserRole === null) {
-            throw new Error('User role not found');
-        }
-        this.isAdmin = this.connectedUserRole === 'ROLE_ADMIN';
+        this.isAdmin = this.authService.isAdmin();
+
+        // Looks for id in the url
+        const id = this.route.snapshot.paramMap.get('id');
 
         // Retrieve all parkings
         this.bikeParkingLotService.getAll().subscribe({
@@ -135,80 +136,16 @@ export class ReservationFormComponent implements OnInit {
         }
         
 
-        // Looks for id in the url
-        const id = this.route.snapshot.paramMap.get('id');
+        
 
-        if (id !== null) {
+        if (id === null) {
+
+            this.loadCreationData();
+        }else {
+
             this.reservationId = Number(id);
-            
 
-            if (this.isAdmin){
-
-                // Get the reservation from the endpoint
-                this.reservationService.getById(this.reservationId).subscribe({
-                    next: (reservation) => {
-                        this.reservation = reservation;
-
-                        // Find the user name of the user related to this reservation (no username info in the reservation object)
-                        if (reservation.userId !== null){
-                            this.userService.getById(reservation.userId).subscribe({
-                                next: (user) => {
-
-                                    // Update signals
-                                    this.reservationUserName.set(user.username);
-                                    this.reservationUserEmail.set(user.email);     
-                                },
-                                error: (error) => {
-                                    console.error(`No user with the id : ${reservation.userId}.`, error);
-                                }
-                            })  
-                        }
-                        
-                        // File out the form with all the information of the reservation
-                        this.reservationForm.patchValue({
-                            userId: this.reservation.userId,
-                            parkingId: this.reservation.parkingId,
-                            quantity: this.reservation.quantity,
-                            startDate: this.reservation.startDate.slice(0, 16),
-                            endDate: this.reservation.endDate.slice(0, 16),
-                        });
-                    },
-                    error: (error) => {
-                        console.error('Erreur lors de la récupération de la réservation', error);
-                    }
-                });
-            } else {
-                this.userService.getMe().subscribe({
-                    next: (userMe) => {
-                        this.reservation = userMe.reservations.find(
-                            reservation => reservation.id === this.reservationId
-                        )?? null;
-
-                        if (!this.reservation) {
-                            console.error('Réservation introuvable');
-                            return;
-                        }
-
-                        // Retrieve the reservation owner's username
-                        this.reservationUserName.set(userMe.username);
-                        this.reservationUserEmail.set(userMe.email);
-
-                        this.reservationForm.patchValue({
-                            userId: this.reservation.userId,
-                            parkingId: this.reservation.parkingId,
-                            quantity: this.reservation.quantity,
-                            startDate: this.reservation.startDate.slice(0, 16),
-                            endDate: this.reservation.endDate.slice(0, 16),
-                        });
-                        
-                    },
-                    error: (error) => {
-                        console.error('Erreur lors de la récupération de vos reservations', error)
-                    }
-                
-                });
-            }
-            
+            this.loadReservationData(this.reservationId);
         }
     }
 
@@ -281,5 +218,104 @@ export class ReservationFormComponent implements OnInit {
                 this.router.navigate(['/reservations'])
             })
         }
+    }
+
+    private loadCreationData(): void {
+
+        // Retrieve all parkings
+        this.bikeParkingLotService.getAll().subscribe({
+            next: page => {
+                this.parkings = page.content;
+            },
+            error: error => console.error('Error retrieving parkings', error)
+        });
+
+        // Retrieve users depending on role
+        if (this.isAdmin) {
+
+            this.userService.getAll().subscribe({
+                next: page => {
+                    this.users = page.content;
+                },
+                error: error => console.error('Error retrieving users', error)
+            });
+
+        } else {
+
+            this.userService.getMe().subscribe({
+                next: user => {
+                    this.users = [user];
+
+                    this.reservationForm.patchValue({
+                        userId: user.id
+                    });
+                },
+                error: error => console.error('Error retrieving current user', error)
+            });
+
+        }
+    }
+
+    private loadReservationData(id: number): void {
+
+        if (this.isAdmin) {
+
+            this.reservationService.getById(id).subscribe({
+                next: reservation => {
+
+                    this.reservation = reservation;
+
+                    if (reservation.userId !== null) {
+
+                        this.userService.getById(reservation.userId).subscribe({
+                            next: user => {
+                                this.reservationUserName.set(user.username);
+                                this.reservationUserEmail.set(user.email);
+                            },
+                            error: error => console.error('Error retrieving user', error)
+                        });
+
+                    }
+
+                    this.patchReservationForm(reservation);
+                },
+                error: error => console.error('Error retrieving reservation', error)
+            });
+
+        } else {
+
+            this.userService.getMe().subscribe({
+                next: userMe => {
+
+                    this.reservation = userMe.reservations.find(
+                        reservation => reservation.id === id
+                    ) ?? null;
+
+                    if (!this.reservation) {
+                        console.error('Reservation not found');
+                        return;
+                    }
+
+                    this.reservationUserName.set(userMe.username);
+                    this.reservationUserEmail.set(userMe.email);
+
+                    this.patchReservationForm(this.reservation);
+                },
+                error: error => console.error('Error retrieving reservations', error)
+            });
+
+        }
+    }
+
+    private patchReservationForm(reservation: Reservation): void {
+
+        this.reservationForm.patchValue({
+            userId: reservation.userId,
+            parkingId: reservation.parkingId,
+            quantity: reservation.quantity,
+            startDate: reservation.startDate.slice(0, 16),
+            endDate: reservation.endDate.slice(0, 16)
+        });
+
     }
 }

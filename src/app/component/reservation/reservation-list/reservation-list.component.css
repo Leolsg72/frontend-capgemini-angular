@@ -83,9 +83,97 @@ tr.mat-mdc-row:hover {
   font-weight: 600;
 }
 
+/* ERROR BADGE */
+.error {
+  margin: 4px 0 12px;
+  padding: 12px 15px;
+  color: #b42318;
+  background-color: #fef3f2;
+  border: 1px solid #fecdca;
+  border-left: 4px solid #d92d20;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* DELETE BUTTON */
+.delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 15px;
+
+    color: #b42318;
+    background-color: #fff5f4;
+
+    border: 1px solid #fecdca;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* HOVER */
+.delete-button:hover {
+    color: white;
+    background-color: #c9372c;
+    border-color: #c9372c;
+
+    box-shadow: 0 3px 8px rgba(180, 35, 24, 0.18);
+}
+
+/* CLICK */
+.delete-button:active {
+    transform: scale(0.96);
+}
+
+/* KEYBOARD FOCUS */
+.delete-button:focus-visible {
+    outline: 3px solid rgba(180, 35, 24, 0.2);
+    outline-offset: 2px;
+}
+
+/* DISABLED */
+.delete-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
 /* PAGINATOR */
 mat-paginator {
   border-top: 1px solid #edf0f3;
+}
+
+/* Add button */
+
+.add-button {
+    width: 100%;
+    min-height: 52px;
+
+    background-color: #f5f7fa;
+    color: #263b50;
+
+    border: none;
+    cursor: pointer;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    transition: background-color 0.2s ease;
+}
+
+.add-button:hover {
+    background-color: #e5eaf0;
+}
+
+.mat-column-add {
+    padding: 0;
 }
 
 /* RESPONSIVE */

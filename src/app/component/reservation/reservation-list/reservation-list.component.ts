@@ -1,7 +1,8 @@
-import {AfterViewInit, Component, ViewChild,inject, OnInit} from '@angular/core';
+import {AfterViewInit, Component, ViewChild,inject, OnInit, signal} from '@angular/core';
 import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
 import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -35,7 +36,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
         'parkingName',
         'quantity',
         'startDate',
-        'endDate'
+        'endDate',
+        'delete'
     ]
 
     dataSource = new MatTableDataSource<Reservation>([]);
@@ -45,6 +47,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
     scope: string = '';
     userId: number = 0;
     parkingId: number = 0;
+
+    errorMessage = signal<string | null>(null);
 
     ngOnInit(): void {
 
@@ -101,6 +105,42 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
         if (this.authService.isAdmin()) {
             this.router.navigate(['/reservation', idReservation, 'edit']);
         }
+    }
+    
+
+    onButtonDeleteClick(idReservation: number): void {
+
+        this.errorMessage.set(null);
+
+        if (this.authService.isAdmin()) {
+            this.reservationService.delete(idReservation).subscribe({
+                next: () => {
+                    // REmove from the table
+                    this.dataSource.data = this.dataSource.data.filter(
+                        reservation => reservation.id !== idReservation
+                    );
+                },
+                error: (error: HttpErrorResponse) => {
+                    if (error.status === 403) {
+                        this.errorMessage.set("Administrator privileges are required to delete this reservation.");
+                    } else if (error.status === 404) {
+                        console.log("error 404");
+                        this.errorMessage.set("The requested reservation could not be found.");
+                    } else if (error.status === 0) {
+                        this.errorMessage.set("The server is currently unavailable.");
+                    } else {
+                        this.errorMessage.set("Somethong went wring when trying to delete this reservation.");
+                    }
+                }
+            })
+        } else {
+            this.errorMessage.set("Administrator privileges are required to delete a reservation.");
+            return
+        }
+    }
+
+    onButtonCreateVlick(): void {
+        this.router.navigate(['/reservation/new']);
     }
 
     // Retrieve All the reservation for an admin user
