@@ -109,35 +109,7 @@ export class ReservationFormComponent implements OnInit {
         // Looks for id in the url
         const id = this.route.snapshot.paramMap.get('id');
 
-        // Retrieve all parkings
-        this.bikeParkingLotService.getAll().subscribe({
-            next: page => {
-                this.parkings = page.content;
-            },
-            error: error => console.error('Error when retrieving parkings', error)
-        });
-
-        // Retrieve all users if admin, Himself otherwise
-        if (this.isAdmin){
-            this.userService.getAll().subscribe({
-                next: page => {
-                    this.users = page.content;
-                },
-                error: error => console.error('Error when retrieving users', error)
-            });
-        } else {
-            // Retrieve current user and role
-            this.userService.getMe().subscribe({
-                next: user => {
-                    this.users = [user];
-                },
-                error: error => console.error('Error when retrieving users', error)
-            });
-        }
         
-
-        
-
         if (id === null) {
 
             this.loadCreationData();
@@ -222,14 +194,6 @@ export class ReservationFormComponent implements OnInit {
 
     private loadCreationData(): void {
 
-        // Retrieve all parkings
-        this.bikeParkingLotService.getAll().subscribe({
-            next: page => {
-                this.parkings = page.content;
-            },
-            error: error => console.error('Error retrieving parkings', error)
-        });
-
         // Retrieve users depending on role
         if (this.isAdmin) {
 
@@ -242,7 +206,7 @@ export class ReservationFormComponent implements OnInit {
 
         } else {
 
-            this.userService.getMe().subscribe({
+            this.authService.getMe().subscribe({
                 next: user => {
                     this.users = [user];
 
@@ -254,6 +218,16 @@ export class ReservationFormComponent implements OnInit {
             });
 
         }
+
+        // Retrieve all parkings
+        this.bikeParkingLotService.getAll().subscribe({
+            next: page => {
+                this.parkings = page.content;
+            },
+            error: error => console.error('Error retrieving parkings', error)
+        });
+
+        
     }
 
     private loadReservationData(id: number): void {
@@ -284,7 +258,7 @@ export class ReservationFormComponent implements OnInit {
 
         } else {
 
-            this.userService.getMe().subscribe({
+            this.authService.getMe().subscribe({
                 next: userMe => {
 
                     this.reservation = userMe.reservations.find(
