@@ -1,0 +1,198 @@
+
+/* PAGE */
+:host {
+  display: block;
+  width: 100%;
+}
+
+h2 {
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  color: #263b50;
+  margin: 40px 0 30px;
+  letter-spacing: 0.5px;
+}
+
+/* FORM CONTAINER */
+form {
+  width: 85%;
+  max-width: 650px;
+  margin: 0 auto 40px;
+  padding: 35px;
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* LABELS */
+label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #455468;
+  margin-top: 8px;
+}
+
+/* INPUTS */
+input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #263b50;
+  background-color: #f8fafc;
+  border: 1px solid #dce2e8;
+  border-radius: 7px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+/* INPUT FOCUS */
+input:focus {
+  border-color: #263b50;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(38, 59, 80, 0.10);
+}
+
+/* COORDINATE SECTION */
+div[formGroupName="coordinate"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 20px;
+  background-color: #f5f7fa;
+  border-radius: 10px;
+  border: 1px solid #e5eaf0;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #263b50;
+  margin: 0 0 8px;
+}
+
+/* SAVE BUTTON */
+button {
+  margin-top: 20px;
+  padding: 13px 20px;
+  background-color: #263b50;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+  background-color: #3b5875;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(38, 59, 80, 0.20);
+}
+
+button:disabled {
+  background-color: #aab5c0;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  h2 {
+    font-size: 25px;
+    margin-top: 25px;
+  }
+
+  form {
+    width: 90%;
+    padding: 22px;
+    box-sizing: border-box;
+  }
+}
+
+/* ANGULAR MATERIAL DATE/TIME FIELDS */
+mat-form-field {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+/* Adaptation des inputs Material pour éviter les conflits
+   avec le style général des inputs défini plus haut */
+mat-form-field input[matInput] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 12px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Focus */
+mat-form-field input[matInput]:focus {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+}
+
+/* DATE VALIDATION ERROR */
+.error {
+  margin: 4px 0 12px;
+  padding: 12px 15px;
+  color: #b42318;
+  background-color: #fef3f2;
+  border: 1px solid #fecdca;
+  border-left: 4px solid #d92d20;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* SELECT INPUTS */
+select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #263b50;
+    background-color: #f8fafc;
+    border: 1px solid #dce2e8;
+    border-radius: 7px;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+select:focus {
+    border-color: #263b50;
+    background-color: white;
+    box-shadow: 0 0 0 3px rgba(38, 59, 80, 0.10);
+}
+
+
+/* READ ONLY INFORMATION */
+.readonly-value {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 12px 14px;
+
+    font-size: 14px;
+    color: #263b50;
+
+    background-color: #f1f4f7;
+    border: 1px solid #dce2e8;
+    border-radius: 7px;
+
+    cursor: not-allowed;
+}

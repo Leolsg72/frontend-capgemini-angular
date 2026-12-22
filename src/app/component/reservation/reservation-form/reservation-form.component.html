@@ -1,0 +1,83 @@
+<h2>{{ reservationId === null ? 'Create Reservation' : 'Update Reservation'}}</h2>
+
+<form [formGroup] = "reservationForm" (ngSubmit) = "submit()">
+    @if (reservationId === null) {
+
+        <!-- CREATE: User selection -->
+        <label for="userId">User</label>
+        <select id="userId" formControlName="userId">
+            <option [ngValue]="null">Select a user</option>
+
+            @for (user of users; track user.id) {
+                <option [ngValue]="user.id">
+                    {{ user.firstName }} {{ user.lastName }} ({{ user.username }}) ({{ user.email }})
+                </option>
+            }
+        </select>
+
+        <!-- CREATE: Parking selection -->
+        <label for="parkingId">Parking</label>
+        <select id="parkingId" formControlName="parkingId">
+            <option [ngValue]="null">Select a parking</option>
+
+            @for (parking of parkings; track parking.id) {
+                <option [ngValue]="parking.id">
+                    {{ parking.name }}
+                </option>
+            }
+        </select>
+
+    } @else {
+
+        <!-- UPDATE: Display only -->
+        <label>User</label>
+        <p class="readonly-value">
+            @if (reservationUserName() && reservationUserEmail()) {
+                {{ reservationUserName() }} ({{ reservationUserEmail() }})
+            } @else {
+                Loading...
+            }
+        </p>
+
+        <label>Parking</label>
+        <p class="readonly-value">
+            {{ reservation?.parkingName ?? 'Loading...' }}
+        </p>
+
+    }
+
+    <label>Quantity</label>
+    <input type="number" formControlName="quantity">
+
+    <label>Start Date and Time</label>
+
+    <mat-form-field>
+        <input
+            matInput
+            type="datetime-local"
+            step="60"
+            formControlName="startDate">
+    </mat-form-field>
+
+    <label>End Date and Time</label>
+
+    <mat-form-field>
+        <input
+            matInput
+            type="datetime-local"
+            step="60"
+            formControlName="endDate">
+    </mat-form-field>
+
+    @if (reservationForm.hasError('dateOrder')) {
+        <p class="error">
+            La date de début doit être antérieure à la date de fin.
+        </p>
+    }
+
+
+
+    <button type="submit" [disabled]="reservationForm.invalid">
+        Save
+    </button>
+</form>

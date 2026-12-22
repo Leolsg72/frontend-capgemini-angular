@@ -62,7 +62,7 @@ export class BikeParkingLotFormComponent implements OnInit {
         if (id !== null) {
             this.bikeParkingLotId = Number(id);
 
-            //getter the information of the bike parking lot about to be modify
+            //gether the information of the bike parking lot about to be modify
             this.bikeParkingLotService.getById(this.bikeParkingLotId).subscribe(
                 bikeParkingLot => {
                     //fil the form
@@ -101,7 +101,7 @@ export class BikeParkingLotFormComponent implements OnInit {
             };
 
             this.bikeParkingLotService.create(dto).subscribe(() => {
-                this.router.navigate(['/bikeparkinglot']);
+                this.router.navigate(['/bik-eparking-lot/list']);
             });
         } else {
             // Update

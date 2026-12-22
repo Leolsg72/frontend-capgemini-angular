@@ -10,6 +10,8 @@ import { authenticatedGuard } from './guards/authenticated-guard';
 import { guestGuard } from './guards/guest-guard';
 
 import { Map } from './component/map/map';
+import { ReservationFormComponent } from './component/reservation/reservation-form/reservation-form.component';
+import { ReservationListComponent } from './component/reservation/reservation-list/reservation-list.component';
 
 export const routes: Routes = [
 
@@ -83,4 +85,52 @@ export const routes: Routes = [
         component: Profil
     },
     */
+
+    //------------------------------------------ Reservation ---------------------------------------------
+   // Creation Form Reservation
+    {
+        path: 'reservation/new',
+        canActivate: [authenticatedGuard],
+        component: ReservationFormComponent
+    },
+   
+    // Update Form Reservation
+    {
+        path: 'reservation/:id/edit',
+        canActivate: [authenticatedGuard],
+        component: ReservationFormComponent
+    },
+
+    // All reservations
+    {
+        path: 'reservations',
+        canActivate: [authenticatedGuard],
+        component:ReservationListComponent,
+        data: { scope: 'all' }
+    },
+
+    // Reservations of connected user
+    {
+        path: 'my-reservations',
+        canActivate: [authenticatedGuard],
+        component: ReservationFormComponent,
+        data: { scope: 'mine' }
+    },
+
+    // Reservations of a particular user
+    {
+        path: 'user/:userId/reservations',
+        canActivate: [adminGuard],
+        component: ReservationListComponent,
+        data: { scope: 'user' }
+    },
+
+    // Reservations of a particular parking
+    {
+        path: 'bike-parking-lots/:parkingId/reservations',
+        canActivate: [adminGuard],
+        component: ReservationListComponent,
+        data: { scope: 'parking' }
+    }
+
 ];
