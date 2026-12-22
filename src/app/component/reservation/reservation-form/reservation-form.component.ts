@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, Signal, signal } from "@angular/core";
 import { MatInputModule } from '@angular/material/input';
 import {
     FormBuilder,
@@ -70,8 +70,8 @@ export class ReservationFormComponent implements OnInit {
     reservationUser: User | null = null;
 
     //List of objects for selector
-    users: User[] = [];
-    parkings: Parking[] = [];
+    users = signal<User[]>([]);
+    parkings = signal<Parking[]>([]);
 
     connectedUserRole: string | null = localStorage.getItem('role');
     isAdmin: boolean = this.connectedUserRole === 'ROLE_ADMIN';
@@ -136,11 +136,11 @@ export class ReservationFormComponent implements OnInit {
             // Creation
 
             // Retrieve selected user and parking
-            const selectedUser = this.users.find(
+            const selectedUser = this.users().find(
                 user => user.id === values.userId
             );
 
-            const selectedParking = this.parkings.find(
+            const selectedParking = this.parkings().find(
                 parking => parking.id === values.parkingId
             );
 
@@ -199,7 +199,7 @@ export class ReservationFormComponent implements OnInit {
 
             this.userService.getAll().subscribe({
                 next: page => {
-                    this.users = page.content;
+                    this.users.set(page.content);
                 },
                 error: error => console.error('Error retrieving users', error)
             });
@@ -208,7 +208,7 @@ export class ReservationFormComponent implements OnInit {
 
             this.authService.getMe().subscribe({
                 next: user => {
-                    this.users = [user];
+                    this.users.set([user]);
 
                     this.reservationForm.patchValue({
                         userId: user.id
@@ -222,7 +222,7 @@ export class ReservationFormComponent implements OnInit {
         // Retrieve all parkings
         this.bikeParkingLotService.getAll().subscribe({
             next: page => {
-                this.parkings = page.content;
+                this.parkings.set(page.content);
             },
             error: error => console.error('Error retrieving parkings', error)
         });
