@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, inject, OnInit, Signal, signal } from "@angular/core";
 import { MatInputModule } from '@angular/material/input';
 import {
     FormBuilder,
@@ -70,8 +70,8 @@ export class ReservationFormComponent implements OnInit {
     reservationUser: User | null = null;
 
     //List of objects for selector
-    users: User[] = [];
-    parkings: Parking[] = [];
+    users = signal<User[]>([]);
+    parkings = signal<Parking[]>([]);
 
     connectedUserRole: string | null = localStorage.getItem('role');
     isAdmin: boolean = this.connectedUserRole === 'ROLE_ADMIN';
@@ -109,35 +109,7 @@ export class ReservationFormComponent implements OnInit {
         // Looks for id in the url
         const id = this.route.snapshot.paramMap.get('id');
 
-        // Retrieve all parkings
-        this.bikeParkingLotService.getAll().subscribe({
-            next: page => {
-                this.parkings = page.content;
-            },
-            error: error => console.error('Error when retrieving parkings', error)
-        });
-
-        // Retrieve all users if admin, Himself otherwise
-        if (this.isAdmin){
-            this.userService.getAll().subscribe({
-                next: page => {
-                    this.users = page.content;
-                },
-                error: error => console.error('Error when retrieving users', error)
-            });
-        } else {
-            // Retrieve current user and role
-            this.userService.getMe().subscribe({
-                next: user => {
-                    this.users = [user];
-                },
-                error: error => console.error('Error when retrieving users', error)
-            });
-        }
         
-
-        
-
         if (id === null) {
 
             this.loadCreationData();
@@ -164,11 +136,11 @@ export class ReservationFormComponent implements OnInit {
             // Creation
 
             // Retrieve selected user and parking
-            const selectedUser = this.users.find(
+            const selectedUser = this.users().find(
                 user => user.id === values.userId
             );
 
-            const selectedParking = this.parkings.find(
+            const selectedParking = this.parkings().find(
                 parking => parking.id === values.parkingId
             );
 
@@ -222,29 +194,21 @@ export class ReservationFormComponent implements OnInit {
 
     private loadCreationData(): void {
 
-        // Retrieve all parkings
-        this.bikeParkingLotService.getAll().subscribe({
-            next: page => {
-                this.parkings = page.content;
-            },
-            error: error => console.error('Error retrieving parkings', error)
-        });
-
         // Retrieve users depending on role
         if (this.isAdmin) {
 
             this.userService.getAll().subscribe({
                 next: page => {
-                    this.users = page.content;
+                    this.users.set(page.content);
                 },
                 error: error => console.error('Error retrieving users', error)
             });
 
         } else {
 
-            this.userService.getMe().subscribe({
+            this.authService.getMe().subscribe({
                 next: user => {
-                    this.users = [user];
+                    this.users.set([user]);
 
                     this.reservationForm.patchValue({
                         userId: user.id
@@ -254,6 +218,16 @@ export class ReservationFormComponent implements OnInit {
             });
 
         }
+
+        // Retrieve all parkings
+        this.bikeParkingLotService.getAll().subscribe({
+            next: page => {
+                this.parkings.set(page.content);
+            },
+            error: error => console.error('Error retrieving parkings', error)
+        });
+
+        
     }
 
     private loadReservationData(id: number): void {
@@ -284,7 +258,7 @@ export class ReservationFormComponent implements OnInit {
 
         } else {
 
-            this.userService.getMe().subscribe({
+            this.authService.getMe().subscribe({
                 next: userMe => {
 
                     this.reservation = userMe.reservations.find(
