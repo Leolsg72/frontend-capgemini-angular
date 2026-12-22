@@ -101,7 +101,7 @@ export class BikeParkingLotFormComponent implements OnInit {
             };
 
             this.bikeParkingLotService.create(dto).subscribe(() => {
-                this.router.navigate(['/bik-eparking-lot/list']);
+                this.router.navigate(['/bike-parking-lot/list']);
             });
         } else {
             // Update
