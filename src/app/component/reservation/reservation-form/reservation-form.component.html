@@ -8,7 +8,7 @@
         <select id="userId" formControlName="userId">
             <option [ngValue]="null">Select a user</option>
 
-            @for (user of users; track user.id) {
+            @for (user of users(); track user.id) {
                 <option [ngValue]="user.id">
                     {{ user.firstName }} {{ user.lastName }} ({{ user.username }}) ({{ user.email }})
                 </option>
@@ -20,7 +20,7 @@
         <select id="parkingId" formControlName="parkingId">
             <option [ngValue]="null">Select a parking</option>
 
-            @for (parking of parkings; track parking.id) {
+            @for (parking of parkings(); track parking.id) {
                 <option [ngValue]="parking.id">
                     {{ parking.name }}
                 </option>

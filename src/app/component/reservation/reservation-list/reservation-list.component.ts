@@ -36,8 +36,7 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
         'parkingName',
         'quantity',
         'startDate',
-        'endDate',
-        'delete'
+        'endDate'
     ]
 
     dataSource = new MatTableDataSource<Reservation>([]);
@@ -50,7 +49,14 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
 
     errorMessage = signal<string | null>(null);
 
+    isAdmin: boolean = this.authService.isAdmin();
+    
     ngOnInit(): void {
+
+        // Add delete column id, admin => add delete button
+        this.displayedColumns = this.isAdmin
+            ? [...this.displayedColumns, 'delete']
+            : [...this.displayedColumns];
 
         this.scope = this.route.snapshot.data['scope'];
 

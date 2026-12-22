@@ -31,4 +31,9 @@ export class BikeParkingLotService {
     getAll():Observable<Page<Parking>> {
         return this.http.get <Page<Parking>> (this.apiUrl)
     }
+
+    // Delete a parking lot
+    delete(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
 }

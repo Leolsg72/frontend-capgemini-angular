@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ViewChild,inject, OnInit} from '@angular/core';
+import {AfterViewInit, Component, ViewChild,inject, OnInit, signal} from '@angular/core';
 import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
 import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 
@@ -8,6 +8,7 @@ import { BikeParkingLotService } from '../../../services/bike-parking-lot.servic
 
 import { Parking } from '../../../models/parking';
 import { AuthService } from '../../../services/auth.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 
 
@@ -29,8 +30,18 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
     dataSource = new MatTableDataSource<Parking>([]);
 
     @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+    errorMessage = signal<string | null>(null);
+
+    isAdmin: boolean = this.authService.isAdmin();
     
     ngOnInit(): void {
+
+        // Add delete column id admin => add delte button
+        this.displayedColumns = this.isAdmin
+            ? [...this.displayedColumns, 'delete']
+            : [...this.displayedColumns];
+
         this.bikeParkingLotService.getAll().subscribe({
             next: (page) => {
                 this.dataSource.data = page.content;
@@ -48,6 +59,47 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
     onParkingClick(parkingId: number): void {
         if (this.authService.isAdmin()) {
             this.router.navigate(['/bike-parking-lot', parkingId, 'edit']);
+        }
+    }
+
+    onButtonDeleteClick(idParking: number): void {
+
+        this.errorMessage.set(null);
+
+        if (this.authService.isAdmin()) {
+
+            this.bikeParkingLotService.delete(idParking).subscribe({
+                next: () => {
+                    // REmove from the table
+                    this.dataSource.data = this.dataSource.data.filter(
+                        parking => parking.id !== idParking
+                    );
+                },
+                error: (error: HttpErrorResponse) => {
+                    if (error.status === 403) {
+                        this.errorMessage.set("Administrator privileges are required to delete this bike parking lot.");
+                    } else if (error.status === 404) {
+                        console.log("error 404");
+                        this.errorMessage.set("The requested bike parking lot could not be found.");
+                    } else if (error.status === 0) {
+                        this.errorMessage.set("The server is currently unavailable.");
+                    } else {
+                        this.errorMessage.set("Somethong went wring when trying to delete this bike parking lot.");
+                    }
+                }
+            })
+        } else {
+            this.errorMessage.set("Administrator privileges are required to delete a parking.");
+            return
+        }
+    }
+
+    onButtonCreateVlick(): void {
+        if (this.authService.isAdmin()) {
+            this.router.navigate(['/bike-parking-lot/new']);
+        } else {
+            this.errorMessage.set("Administrator privileges are required to create a parking.");
+            return
         }
     }
 }
