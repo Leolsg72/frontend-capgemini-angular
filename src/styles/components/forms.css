@@ -1,0 +1,10 @@
+.app-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  padding: 35px;
+  background-color: white;
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-card);
+}

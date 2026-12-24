@@ -1,27 +1,92 @@
-<h2>{{ bikeParkingLotId === null ? 'Create Bike Parking Lot' : 'Update Bike Parking Lot'}}</h2>
 
-<form [formGroup] = "bikeParkingLotForm" (ngSubmit) = "submit()">
-    <label>Name</label>
-    <input type="text" formControlName="name">
-    
-    <label>Capacity</label>
-    <input type="number" formControlName="capacity">
+<div class="bike-parking-lot-page">
 
-    <label>Description</label>
-    <input type="text" formControlName="description">
+  <h2 class="bike-parking-lot-page__title">
+    {{ bikeParkingLotId === null
+      ? 'Create Bike Parking Lot'
+      : 'Update Bike Parking Lot' }}
+  </h2>
 
-    <div formGroupName="coordinate">
-        <h3>Coordinate</h3>
+  <form
+    class="app-form-card bike-parking-lot-page__form"
+    [formGroup]="bikeParkingLotForm"
+    (ngSubmit)="submit()"
+  >
 
-        <label>Latitude</label>
-        <input type="text" inputmode="decimal" formControlName="latitude"/>
+    <!-- NAME -->
+    <label class="app-form-label">
+      Name
+    </label>
 
-        <label>Longitude</label>
-        <input type="text" inputmode="decimal" formControlName="longitude"/>
+    <input
+      class="app-form-control"
+      type="text"
+      formControlName="name"
+    />
+
+    <!-- CAPACITY -->
+    <label class="app-form-label">
+      Capacity
+    </label>
+
+    <input
+      class="app-form-control"
+      type="number"
+      formControlName="capacity"
+    />
+
+    <!-- DESCRIPTION -->
+    <label class="app-form-label">
+      Description
+    </label>
+
+    <input
+      class="app-form-control"
+      type="text"
+      formControlName="description"
+    />
+
+    <!-- COORDINATES -->
+    <div
+      class="coordinate-section"
+      formGroupName="coordinate"
+    >
+
+      <h3>Coordinate</h3>
+
+      <label class="app-form-label">
+        Latitude
+      </label>
+
+      <input
+        class="app-form-control"
+        type="text"
+        inputmode="decimal"
+        formControlName="latitude"
+      />
+
+      <label class="app-form-label">
+        Longitude
+      </label>
+
+      <input
+        class="app-form-control"
+        type="text"
+        inputmode="decimal"
+        formControlName="longitude"
+      />
+
     </div>
 
-
-    <button type="submit" [disabled]="bikeParkingLotForm.invalid">
-        Save
+    <!-- SUBMIT -->
+    <button
+      class="app-button bike-parking-lot-page__submit"
+      type="submit"
+      [disabled]="bikeParkingLotForm.invalid"
+    >
+      Save
     </button>
-</form>
+
+  </form>
+
+</div>

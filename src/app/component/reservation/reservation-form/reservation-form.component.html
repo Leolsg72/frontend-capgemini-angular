@@ -1,83 +1,144 @@
-<h2>{{ reservationId === null ? 'Create Reservation' : 'Update Reservation'}}</h2>
 
-<form [formGroup] = "reservationForm" (ngSubmit) = "submit()">
+<div class="reservation-page">
+
+  <!-- TITLE -->
+  <h2 class="reservation-page__title">
+    {{ reservationId === null
+      ? 'Create Reservation'
+      : 'Update Reservation' }}
+  </h2>
+
+  <form
+    class="app-form-card reservation-page__form"
+    [formGroup]="reservationForm"
+    (ngSubmit)="submit()"
+  >
+
     @if (reservationId === null) {
 
-        <!-- CREATE: User selection -->
-        <label for="userId">User</label>
-        <select id="userId" formControlName="userId">
-            <option [ngValue]="null">Select a user</option>
+      <!-- CREATE: USER SELECTION -->
+      <label class="app-form-label" for="userId">
+        User
+      </label>
 
-            @for (user of users(); track user.id) {
-                <option [ngValue]="user.id">
-                    {{ user.firstName }} {{ user.lastName }} ({{ user.username }}) ({{ user.email }})
-                </option>
-            }
-        </select>
+      <select
+        id="userId"
+        class="app-form-control"
+        formControlName="userId"
+      >
+        <option [ngValue]="null">Select a user</option>
 
-        <!-- CREATE: Parking selection -->
-        <label for="parkingId">Parking</label>
-        <select id="parkingId" formControlName="parkingId">
-            <option [ngValue]="null">Select a parking</option>
+        @for (user of users(); track user.id) {
+          <option [ngValue]="user.id">
+            {{ user.firstName }} {{ user.lastName }}
+            ({{ user.username }}) ({{ user.email }})
+          </option>
+        }
+      </select>
 
-            @for (parking of parkings(); track parking.id) {
-                <option [ngValue]="parking.id">
-                    {{ parking.name }}
-                </option>
-            }
-        </select>
+      <!-- CREATE: PARKING SELECTION -->
+      <label class="app-form-label" for="parkingId">
+        Parking
+      </label>
+
+      <select
+        id="parkingId"
+        class="app-form-control"
+        formControlName="parkingId"
+      >
+        <option [ngValue]="null">Select a parking</option>
+
+        @for (parking of parkings(); track parking.id) {
+          <option [ngValue]="parking.id">
+            {{ parking.name }}
+          </option>
+        }
+      </select>
 
     } @else {
 
-        <!-- UPDATE: Display only -->
-        <label>User</label>
-        <p class="readonly-value">
-            @if (reservationUserName() && reservationUserEmail()) {
-                {{ reservationUserName() }} ({{ reservationUserEmail() }})
-            } @else {
-                Loading...
-            }
-        </p>
+      <!-- UPDATE: READ ONLY USER -->
+      <label class="app-form-label">
+        User
+      </label>
 
-        <label>Parking</label>
-        <p class="readonly-value">
-            {{ reservation?.parkingName ?? 'Loading...' }}
-        </p>
+      <p class="app-form-control reservation-page__readonly-value">
+        @if (reservationUserName() && reservationUserEmail()) {
+          {{ reservationUserName() }} ({{ reservationUserEmail() }})
+        } @else {
+          Loading...
+        }
+      </p>
+
+      <!-- UPDATE: READ ONLY PARKING -->
+      <label class="app-form-label">
+        Parking
+      </label>
+
+      <p class="app-form-control reservation-page__readonly-value">
+        {{ reservation?.parkingName ?? 'Loading...' }}
+      </p>
 
     }
 
-    <label>Quantity</label>
-    <input type="number" formControlName="quantity">
+    <!-- QUANTITY -->
+    <label class="app-form-label" for="quantity">
+      Quantity
+    </label>
 
-    <label>Start Date and Time</label>
+    <input
+      id="quantity"
+      class="app-form-control"
+      type="number"
+      formControlName="quantity"
+    />
 
-    <mat-form-field>
-        <input
-            matInput
-            type="datetime-local"
-            step="60"
-            formControlName="startDate">
+    <!-- START DATE -->
+    <label class="app-form-label" for="startDate">
+      Start Date and Time
+    </label>
+
+    <mat-form-field class="reservation-page__date-field">
+      <input
+        matInput
+        id="startDate"
+        type="datetime-local"
+        step="60"
+        formControlName="startDate"
+      />
     </mat-form-field>
 
-    <label>End Date and Time</label>
+    <!-- END DATE -->
+    <label class="app-form-label" for="endDate">
+      End Date and Time
+    </label>
 
-    <mat-form-field>
-        <input
-            matInput
-            type="datetime-local"
-            step="60"
-            formControlName="endDate">
+    <mat-form-field class="reservation-page__date-field">
+      <input
+        matInput
+        id="endDate"
+        type="datetime-local"
+        step="60"
+        formControlName="endDate"
+      />
     </mat-form-field>
 
+    <!-- DATE VALIDATION -->
     @if (reservationForm.hasError('dateOrder')) {
-        <p class="error">
-            La date de début doit être antérieure à la date de fin.
-        </p>
+      <p class="reservation-page__error" role="alert">
+        La date de début doit être antérieure à la date de fin.
+      </p>
     }
 
-
-
-    <button type="submit" [disabled]="reservationForm.invalid">
-        Save
+    <!-- SUBMIT -->
+    <button
+      class="app-button reservation-page__submit"
+      type="submit"
+      [disabled]="reservationForm.invalid"
+    >
+      Save
     </button>
-</form>
+
+  </form>
+
+</div>

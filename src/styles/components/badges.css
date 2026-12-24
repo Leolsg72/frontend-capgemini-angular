@@ -1,0 +1,24 @@
+/* BASE BADGE */
+.app-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* SUCCESS BADGE */
+.app-badge--success {
+  background-color: #e5f3ed;
+  color: #27845b;
+}
+
+.app-badge--warning {
+  background-color: #fff7e6;
+  color: #b7791f;
+}
+
+.app-badge--danger {
+  background-color: #fef3f2;
+  color: #b42318;
+}

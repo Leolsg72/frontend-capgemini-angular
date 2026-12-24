@@ -1,53 +1,65 @@
 
-<div class="page-container">
+<div class="app-page-container">
 
-    <div class="page-header">
-        <h1 class="page-title">Reservation</h1>
-        <p class="page-subtitle">
+    <!-- PAGE HEADER -->
+    <div class="app-page-header">
+        <h1 class="app-page-title">Reservation</h1>
+
+        <p class="app-page-subtitle">
             Manage and view all reservation.
         </p>
     </div>
 
+    <!-- ERROR NOTIFICATION -->
     @if (errorMessage()) {
-        <p class="error">
+        <p class="app-alert--error">
             {{ errorMessage() }}
         </p>
     }
 
-    <div class="table-container mat-elevation-z4">
+    <!-- TABLE CONTAINER -->
+    <div class="app-table-container mat-elevation-z4">
 
-        <table mat-table [dataSource]="dataSource">
+        <table mat-table [dataSource]="dataSource" class="app-table">
 
             <!-- ID -->
             <ng-container matColumnDef="id">
                 <th mat-header-cell *matHeaderCellDef> ID </th>
+
                 <td mat-cell *matCellDef="let element">
-                    {{element.id}}
+                    {{ element.id }}
                 </td>
             </ng-container>
 
-            <!-- User Email -->
+            <!-- USER EMAIL -->
             <ng-container matColumnDef="userEmail">
                 <th mat-header-cell *matHeaderCellDef> User Email </th>
+
                 <td mat-cell *matCellDef="let element">
-                    <span class="parking-name">{{element.userEmail}}</span>
+                    <span class="app-table-primary-text">
+                        {{ element.userEmail }}
+                    </span>
                 </td>
             </ng-container>
 
-            <!-- Parking NAME -->
+            <!-- PARKING NAME -->
             <ng-container matColumnDef="parkingName">
                 <th mat-header-cell *matHeaderCellDef> Parking Name </th>
+
                 <td mat-cell *matCellDef="let element">
-                    <span class="parking-name">{{element.parkingName}}</span>
+                    <span class="app-table-primary-text">
+                        {{ element.parkingName }}
+                    </span>
                 </td>
             </ng-container>
 
-            <!-- CAPACITY -->
+            <!-- QUANTITY -->
             <ng-container matColumnDef="quantity">
                 <th mat-header-cell *matHeaderCellDef> Quantity </th>
+
                 <td mat-cell *matCellDef="let element">
-                    <span class="capacity-badge">
-                        {{element.quantity}} spots
+                    <span class="app-badge app-badge--success">
+                        {{ element.quantity }} spots
                     </span>
                 </td>
             </ng-container>
@@ -55,6 +67,7 @@
             <!-- START DATE -->
             <ng-container matColumnDef="startDate">
                 <th mat-header-cell *matHeaderCellDef> Start Date </th>
+
                 <td mat-cell *matCellDef="let element">
                     {{ element.startDate | date:'dd/MM/yyyy HH:mm' }}
                 </td>
@@ -63,57 +76,71 @@
             <!-- END DATE -->
             <ng-container matColumnDef="endDate">
                 <th mat-header-cell *matHeaderCellDef> End Date </th>
+
                 <td mat-cell *matCellDef="let element">
                     {{ element.endDate | date:'dd/MM/yyyy HH:mm' }}
                 </td>
             </ng-container>
 
+            <!-- DELETE BUTTON -->
             @if (isAdmin) {
-                <!-- Delete Button  -->
                 <ng-container matColumnDef="delete">
                     <th mat-header-cell *matHeaderCellDef> Actions </th>
 
                     <td mat-cell *matCellDef="let element">
                         <button
                             type="button"
-                            class="delete-button"
-                            (click)="onButtonDeleteClick(element.id); $event.stopPropagation()">
+                            class="app-button app-button--danger"
+                            (click)="onButtonDeleteClick(element.id); $event.stopPropagation()"
+                        >
                             Delete
                         </button>
                     </td>
                 </ng-container>
             }
-            
-
 
             <!-- ADD BUTTON ROW -->
             <ng-container matColumnDef="add">
-                <td mat-footer-cell *matFooterCellDef
-                    [attr.colspan]="displayedColumns.length">
-
-                    <button type="button" class="add-button" (click)="onButtonCreateVlick()">
+                <td
+                    mat-footer-cell
+                    *matFooterCellDef
+                    [attr.colspan]="displayedColumns.length"
+                >
+                    <button
+                        type="button"
+                        class="app-table-add-button"
+                        (click)="onButtonCreateVlick()"
+                    >
                         + Add a Reservation
                     </button>
-
                 </td>
             </ng-container>
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
 
-            <tr mat-row
+            <!-- HEADER ROW -->
+            <tr
+                mat-header-row
+                *matHeaderRowDef="displayedColumns"
+            ></tr>
+
+            <!-- DATA ROW -->
+            <tr
+                mat-row
                 *matRowDef="let row; columns: displayedColumns;"
-                (click)="onParkingClick(row.id)">
-            </tr>
+                (click)="onParkingClick(row.id)"
+            ></tr>
 
-             <!-- ADD ROW -->
+            <!-- ADD ROW -->
             <tr mat-footer-row *matFooterRowDef="['add']"></tr>
 
         </table>
 
+        <!-- PAGINATOR -->
         <mat-paginator
+            class="app-table-paginator"
             [pageSizeOptions]="[5, 10, 20]"
             showFirstLastButtons
-            aria-label="Select page of reservation">
-        </mat-paginator>
+            aria-label="Select page of reservation"
+        ></mat-paginator>
 
     </div>
 

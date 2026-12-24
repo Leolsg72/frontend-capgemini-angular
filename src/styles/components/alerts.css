@@ -1,0 +1,16 @@
+/* ERROR ALERT */
+.app-alert--error {
+  margin: 4px 0 12px;
+  padding: 12px 15px;
+
+  color: #b42318;
+  background-color: #fef3f2;
+
+  border: 1px solid #fecdca;
+  border-left: 4px solid #d92d20;
+  border-radius: 7px;
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
