@@ -1,0 +1,6 @@
+.app-form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--label-color);
+  margin-top: 8px;
+}
