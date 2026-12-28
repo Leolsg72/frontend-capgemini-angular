@@ -123,7 +123,12 @@ export class Map implements AfterViewInit {
 
             // Add click event
             button.addEventListener('click', () => {
-              this.onButtonBookClick();
+              if(parking.id === null) {
+                console.error("Parking needs to have an id");
+              }else {
+                this.onButtonBookClick(parking.id);
+              }
+              
             });
 
           });
@@ -146,7 +151,9 @@ export class Map implements AfterViewInit {
 
   
 
-  onButtonBookClick(): void {
-    this.router.navigate(['/reservation/new']);
+  onButtonBookClick(parkingId: number): void {
+    this.router.navigate(['/reservation/new'], {
+      queryParams: { parkingId: parkingId }
+    });
   }
 }
