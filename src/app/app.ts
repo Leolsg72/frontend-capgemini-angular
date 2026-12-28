@@ -11,7 +11,7 @@ import { Navbar } from './component/navbar/navbar';
 })
 export class App implements OnInit {
 
-  protected title = signal('bike-park-tours');
+  protected title = signal('bike-at-tours');
 
   private authService = inject(AuthService);
 

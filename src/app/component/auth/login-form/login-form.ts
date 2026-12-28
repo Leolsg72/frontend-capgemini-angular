@@ -53,10 +53,10 @@ export class LoginForm {
                 this.isLoading.set(false);
 
                 if (error.status === 401 || error.status === 403) {
-                    this.errorMessage.set('Email ou mot de passe incorrect');
+                    this.errorMessage.set('Email or password incorrect');
                 } 
                 else {
-                    this.errorMessage.set('Une erreur est apparue lors de la connexion. Merci de réessayer plus tard');
+                    this.errorMessage.set('An error occurred while logging in. Please try again later');
                 }
             }
         });

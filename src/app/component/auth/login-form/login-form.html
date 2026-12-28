@@ -1,8 +1,7 @@
 
 <div class="login-container">
     <div class="login-card">
-        <h1>Se connecter</h1>
-        <p class="subtitle">Connectez vous à votre compte</p>
+        <h1>Login</h1>
 
         <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
 
@@ -13,7 +12,7 @@
                     id="email"
                     type="email"
                     formControlName="email"
-                    placeholder="exemple@email.com"
+                    placeholder="example@email.com"
                     autocomplete="email"
                 />
 
@@ -21,19 +20,19 @@
                     class="validation-error"
                     *ngIf="email?.touched && email?.errors">
 
-                    <span *ngIf="email?.errors?.['required']">Email obligatoire.</span>
-                    <span *ngIf="email?.errors?.['email']">Renseignez un email valide.</span>
+                    <span *ngIf="email?.errors?.['required']">Email is required</span>
+                    <span *ngIf="email?.errors?.['email']">Enter a valid email</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="password">Mot du passe</label>
+                <label for="password">Password</label>
 
                 <input
                     id="password"
                     type="password"
                     formControlName="password"
-                    placeholder="Votre mot de passe"
+                    placeholder="Your password"
                     autocomplete="current-password"
                 />
 
@@ -41,7 +40,7 @@
                     class="validation-error"
                     *ngIf="password?.touched && password?.errors">
 
-                    <span *ngIf="password?.errors?.['required']">Mot de passe obligatoire.</span>
+                    <span *ngIf="password?.errors?.['required']">Password is required</span>
                 </div>
             </div>
 
@@ -54,14 +53,14 @@
 
             <button type="submit" [disabled]="isLoading()">
 
-                <span *ngIf="!isLoading()">Se connecter</span>
-                <span *ngIf="isLoading()">Connexion</span>
+                <span *ngIf="!isLoading()">Login</span>
+                <span *ngIf="isLoading()">Connecion...</span>
             </button>
 
         </form>
 
-        <p class="register-link">Toujours pas de compte ?
-            <a routerLink="/register">Créer un compte</a>
+        <p class="register-link">Still no account?
+            <a routerLink="/register">Create an account</a>
         </p>
     </div>
 </div>

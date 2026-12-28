@@ -2,7 +2,7 @@ import { Reservation } from "./reservation";
 import { Role } from "./role";
 
 export interface User {
-    id: number;
+    id: number | null;
     firstName: string;
     lastName: string;
     email: string;

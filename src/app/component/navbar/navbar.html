@@ -1,7 +1,7 @@
 
 <nav class="navbar">
 
-    <a routerLink="/" class="navbar-brand">LoueTonParkingTours</a>
+    <a routerLink="/" class="navbar-brand">BikeAtTours</a>
 
     @if (!authService.isLoadingSession()) {
 
@@ -9,15 +9,15 @@
 
             @if (authService.isLoggedIn()) {
 
-                <a routerLink="/map" routerLinkActive="active">Carte</a>
-                <a routerLink="/reservations" routerLinkActive="active">Réservations</a>
+                <a routerLink="/map" routerLinkActive="active">Map</a>
+                <a routerLink="/reservations" routerLinkActive="active">Reservations</a>
                 <a routerLink="/bike-parking-lot/list" routerLinkActive="active">Parkings</a>
 
                 @if (authService.isAdmin()) {
-                    <a routerLink="/user/list" routerLinkActive="active">Utilisateurs</a>
+                    <a routerLink="/user/list" routerLinkActive="active">Users</a>
                 }
 
-                <a routerLink="/profil" routerLinkActive="active">Profil</a>
+                <a routerLink="/profile" routerLinkActive="active">Profile</a>
             }
 
         </div>
@@ -26,11 +26,11 @@
 
             @if (authService.isLoggedIn()) {
 
-                <button class="logout-button" (click)="logout()">Se déconnecter</button>
+                <button class="logout-button" (click)="logout()">Logout</button>
 
             } @else {
 
-                <a routerLink="/login" class="login-button">Se connecter</a>
+                <a routerLink="/login" class="login-button">Login</a>
             }
 
         </div>
