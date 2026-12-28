@@ -174,17 +174,35 @@
           }
         </div>
 
-        <button
-          type="submit"
-          [disabled]="userForm.invalid || isLoading()">
+        <div class="form-actions">
 
-          @if (isLoading()) {
-            Saving...
-          } @else {
-            Save
-          }
+  <button
+    type="submit"
+    [disabled]="userForm.invalid || isLoading() || isDeleting()">
 
-        </button>
+    @if (isLoading()) {
+      Saving...
+    } @else {
+      Save
+    }
+
+  </button>
+
+  <button
+    type="button"
+    class="delete-account-button"
+    (click)="deleteAccount()"
+    [disabled]="isDeleting() || isLoading()">
+
+    @if (isDeleting()) {
+      Deleting...
+    } @else {
+      Delete My Account
+    }
+
+  </button>
+
+</div>
 
       </form>
 

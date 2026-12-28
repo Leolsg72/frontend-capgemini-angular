@@ -1,10 +1,7 @@
 
 import { Component, inject, signal, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule
-} from '@angular/forms';
+import {FormBuilder,Validators,ReactiveFormsModule} from '@angular/forms';
+import { Router } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
 import { User } from '../../../models/user';
@@ -20,10 +17,12 @@ export class Profile implements OnInit {
 
   private readonly authService = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+  private router = inject(Router);
 
   successMessage = signal('');
   errorMessage = signal('');
   isLoading = signal(false);
+  isDeleting = signal(false);
 
   user = this.authService.currentUser();
 
@@ -177,4 +176,44 @@ export class Profile implements OnInit {
 
   }
 
+  deleteAccount(): void {
+
+    if (this.isDeleting() || this.isLoading()) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to permanently delete your account? This action cannot be undone.'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.isDeleting.set(true);
+
+    this.authService.deleteMe().subscribe({
+
+      next: () => {
+        this.authService.logout();
+        this.router.navigate(['/']);
+      },
+
+      error: (error) => {
+        this.isDeleting.set(false);
+
+        if (error.status === 409) {
+          this.errorMessage.set(
+            'Your account cannot be deleted because of an existing restriction.'
+          );
+        } else {
+          this.errorMessage.set(
+            'An error occurred while deleting your account.'
+          );
+        }
+      }
+    });
+  }
 }
