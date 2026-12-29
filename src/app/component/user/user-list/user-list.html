@@ -66,6 +66,42 @@
                 </td>
             </ng-container>
 
+          <!-- DELETE BUTTON -->
+          @if (isAdmin) {
+          <ng-container matColumnDef="delete">
+            <th mat-header-cell *matHeaderCellDef> Actions </th>
+
+            <td mat-cell *matCellDef="let element">
+              <button
+                type="button"
+                class="app-button app-button--danger"
+                (click)="onButtonDeleteClick(element.id); $event.stopPropagation()"
+              >
+                Delete
+              </button>
+            </td>
+          </ng-container>
+          }
+
+          <!-- ADD BUTTON ROW -->
+          @if (isAdmin) {
+          <ng-container matColumnDef="add">
+            <td
+              mat-footer-cell
+              *matFooterCellDef
+              [attr.colspan]="columnsToDisplay.length"
+            >
+              <button
+                type="button"
+                class="app-table-add-button"
+                (click)="onButtonCreateClick()"
+              >
+                + Add a Bike Parking Lot
+              </button>
+            </td>
+          </ng-container>
+          }
+
             <!-- HEADER ROW -->
             <tr
                 mat-header-row
@@ -76,7 +112,7 @@
             <tr
                 mat-row
                 *matRowDef="let row; columns: columnsToDisplay;"
-                [routerLink]="['/user', row.id, 'edit']"
+                (click)="onUserClick(row.id)"
             ></tr>
 
         </table>
