@@ -14,3 +14,204 @@
   font-weight: 500;
   line-height: 1.5;
 }
+
+/* =========================================
+   TOAST NOTIFICATIONS
+========================================= */
+
+.app-toast {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 2000;
+
+    width: 380px;
+    max-width: calc(100vw - 32px);
+
+    background-color: #ffffff;
+    border: 1px solid var(--toast-border);
+    border-left: 4px solid var(--toast-accent);
+    border-radius: 10px;
+
+    color: #263b50;
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.10),
+        0 2px 6px rgba(0, 0, 0, 0.04);
+
+    animation: toast-appear 0.25s ease-out;
+}
+
+/* =========================================
+   TOAST VARIANTS
+========================================= */
+
+/* ERROR */
+.app-toast--error {
+    --toast-accent: #dc4545;
+    --toast-border: #f0dada;
+    --toast-badge-bg: #fceaea;
+    --toast-badge-color: #b42318;
+}
+
+/* SUCCESS */
+.app-toast--success {
+    --toast-accent: #269b69;
+    --toast-border: #d5eadf;
+    --toast-badge-bg: #e8f5ed;
+    --toast-badge-color: #187447;
+}
+
+/* WARNING */
+.app-toast--warning {
+    --toast-accent: #d99a25;
+    --toast-border: #f0e5c9;
+    --toast-badge-bg: #fff5df;
+    --toast-badge-color: #95620d;
+}
+
+/* INFORMATION */
+.app-toast--info {
+    --toast-accent: #3982c6;
+    --toast-border: #d7e6f4;
+    --toast-badge-bg: #eaf3fc;
+    --toast-badge-color: #26649f;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.app-toast__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 15px 17px;
+
+    border-bottom: 1px solid #f0f0f2;
+}
+
+.app-toast__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #263b50;
+    font-size: 15px;
+}
+
+/* STATUS INDICATOR */
+.app-toast__indicator {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+
+    background-color: var(--toast-accent);
+    border-radius: 50%;
+}
+
+/* CLOSE BUTTON */
+.app-toast__close {
+    width: 28px;
+    height: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: #89919d;
+    font-size: 23px;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.app-toast__close:hover {
+    background-color: #f2f3f5;
+    color: #263b50;
+}
+
+.app-toast__close:focus-visible {
+    outline: 2px solid #263b50;
+    outline-offset: 2px;
+}
+
+/* =========================================
+   BODY
+========================================= */
+
+.app-toast__body {
+    padding: 15px 17px 17px;
+}
+
+/* BADGE */
+.app-toast__badge {
+    display: inline-block;
+
+    padding: 5px 8px;
+
+    background-color: var(--toast-badge-bg);
+    border-radius: 5px;
+
+    color: var(--toast-badge-color);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* MESSAGE */
+.app-toast__message {
+    margin: 12px 0;
+
+    color: #343c48;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ADDITIONAL INFORMATION */
+.app-toast__meta {
+    color: #9ba1aa;
+    font-size: 11px;
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+@keyframes toast-appear {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 500px) {
+    .app-toast {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+
+        width: auto;
+        max-width: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-toast {
+        animation: none;
+    }
+}
