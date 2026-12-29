@@ -96,7 +96,7 @@
                 class="app-table-add-button"
                 (click)="onButtonCreateClick()"
               >
-                + Add a Bike Parking Lot
+                + Add a User
               </button>
             </td>
           </ng-container>
@@ -114,6 +114,11 @@
                 *matRowDef="let row; columns: columnsToDisplay;"
                 (click)="onUserClick(row.id)"
             ></tr>
+
+          <!-- ADD ROW -->
+          @if (isAdmin) {
+          <tr mat-footer-row *matFooterRowDef="['add']"></tr>
+          }
 
         </table>
 
