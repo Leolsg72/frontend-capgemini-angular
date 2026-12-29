@@ -38,4 +38,9 @@ export class UserService {
     getAll():Observable<Page<User>> {
         return this.http.get<Page<User>>(this.apiUrl);
     }
+
+    // Delete a user
+    delete(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
 }

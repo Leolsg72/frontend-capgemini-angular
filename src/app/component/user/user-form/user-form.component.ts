@@ -9,6 +9,7 @@ import { UserService } from '../../../services/user.service';
 import { UserCreationDto } from "../../../models/creation-dto/user-create.dto";
 import { User } from "../../../models/user";
 import { Reservation } from "../../../models/reservation";
+import { Role } from "../../../models/role";
 
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -41,6 +42,8 @@ export class UserFormComponent implements OnInit {
 
         username: ['', Validators.required],
 
+        role : [Role.ROLE_USER, [Validators.required]],
+
         password: ['', [Validators.required,
           Validators.minLength(8),
           Validators.maxLength(100),
@@ -66,6 +69,7 @@ export class UserFormComponent implements OnInit {
                         email: user.email,
                         username: user.username,
                         password: user.password,
+                        role: user.role,
                         reservations: user.reservations
                     });
                 }
@@ -88,20 +92,17 @@ export class UserFormComponent implements OnInit {
             const dto: UserCreationDto = values;
 
             this.userService.create(dto).subscribe(() => {
-                this.router.navigate(['/user']);
+                this.router.navigate(['/user/list']);
             });
         } else {
             // Update
             const dto: User = {
                 id: this.userId,
-                // j'ai rajouté le role en brut ici pour que ca fonctionne chez moi
-                // mais il faudrait mettre un truc qui permet à l'admin de choisir le role user ou admin à la création/update
-                role: "ROLE_USER",
                 ...values
             };
 
             this.userService.update(this.userId, dto).subscribe(() => {
-                this.router.navigate(['/user'])
+                this.router.navigate(['/user/list'])
             })
         }
     }
