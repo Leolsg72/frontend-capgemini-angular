@@ -42,7 +42,7 @@ export class UserFormComponent implements OnInit {
 
         username: ['', Validators.required],
 
-        role : [Role.ROLE_USER, []],
+        role : [Role.ROLE_USER, [Validators.required]],
 
         password: ['', [Validators.required,
           Validators.minLength(8),
