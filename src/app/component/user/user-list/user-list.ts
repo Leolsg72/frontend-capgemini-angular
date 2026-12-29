@@ -99,7 +99,7 @@ export class UserList implements OnInit, AfterViewInit {
     }
 
     onButtonBookClick(userId: number): void {
-        this.router.navigate(['/bike-parking-lot/list'], {
+        this.router.navigate(['/reservation/new'], {
             queryParams: { userId: userId }
             });
     }

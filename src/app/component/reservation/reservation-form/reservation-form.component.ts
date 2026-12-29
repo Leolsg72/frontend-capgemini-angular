@@ -20,7 +20,7 @@ import { UserService } from "../../../services/user.service";
 import { BikeParkingLotService } from "../../../services/bike-parking-lot.service";
 import { AuthService } from "../../../services/auth.service";
 
-// Validation for date filed 
+// Validation for date filed
 export const dateOrderValidator: ValidatorFn = (
     control: AbstractControl
 ): ValidationErrors | null => {
@@ -28,7 +28,7 @@ export const dateOrderValidator: ValidatorFn = (
     const startDate = control.get('startDate')?.value as string | null;
     const endDate = control.get('endDate')?.value as string | null;
 
-    // Wait for the two date to be filed 
+    // Wait for the two date to be filed
     if (!startDate || !endDate) {
         return null;
     }
@@ -62,7 +62,8 @@ export class ReservationFormComponent implements OnInit {
     // If null we create a new reservation
     reservationId: number | null = null;
     parkingId: number | null = null;
-    
+    userId: number | null = null;
+
     reservation: Reservation | null = null;
 
     reservationUserName = signal<string | null>(null);
@@ -97,7 +98,7 @@ export class ReservationFormComponent implements OnInit {
         endDate: this.fb.control<string | null>(
             null,
             Validators.required),
-        
+
     },{
         validators: dateOrderValidator
     })
@@ -110,10 +111,12 @@ export class ReservationFormComponent implements OnInit {
         // Looks for id in the url
         const id = this.route.snapshot.paramMap.get('id');
         const parkingId = this.route.snapshot.queryParamMap.get('parkingId');
+        const userId = this.route.snapshot.queryParamMap.get('userId');
 
         this.parkingId = parkingId !== null ? Number(parkingId) : null;
+        this.userId = userId !== null ? Number(userId) : null;
 
-        
+
         if (id === null) {
 
             this.loadCreationData();
@@ -125,7 +128,7 @@ export class ReservationFormComponent implements OnInit {
         }
     }
 
-    //Fonction called when form validated 
+    //Fonction called when form validated
     submit(): void {
         if (this.reservationForm.invalid) {
             this.reservationForm.markAllAsTouched();
@@ -197,7 +200,7 @@ export class ReservationFormComponent implements OnInit {
     }
 
     private loadCreationData(): void {
-        
+
         //Preselect parking if parking id provided
         if (this.parkingId !== null) {
             this.reservationForm.patchValue({
@@ -214,6 +217,11 @@ export class ReservationFormComponent implements OnInit {
                 },
                 error: error => console.error('Error retrieving users', error)
             });
+
+            if (this.userId !== null){
+                this.reservationForm.patchValue({userId: this.userId})
+            }
+
 
         } else {
 
@@ -239,7 +247,7 @@ export class ReservationFormComponent implements OnInit {
             error: error => console.error('Error retrieving parkings', error)
         });
 
-        
+
     }
 
     private loadReservationData(id: number): void {
