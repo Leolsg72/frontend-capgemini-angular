@@ -9,6 +9,7 @@ import { UserService } from '../../../services/user.service';
 import { UserCreationDto } from "../../../models/creation-dto/user-create.dto";
 import { User } from "../../../models/user";
 import { Reservation } from "../../../models/reservation";
+import { Role } from "../../../models/role";
 
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -41,6 +42,8 @@ export class UserFormComponent implements OnInit {
 
         username: ['', Validators.required],
 
+        role : [Role.ROLE_USER, []],
+
         password: ['', [Validators.required,
           Validators.minLength(8),
           Validators.maxLength(100),
@@ -66,6 +69,7 @@ export class UserFormComponent implements OnInit {
                         email: user.email,
                         username: user.username,
                         password: user.password,
+                        role: user.role,
                         reservations: user.reservations
                     });
                 }
@@ -88,7 +92,7 @@ export class UserFormComponent implements OnInit {
             const dto: UserCreationDto = values;
 
             this.userService.create(dto).subscribe(() => {
-                this.router.navigate(['/user']);
+                this.router.navigate(['/user/list']);
             });
         } else {
             // Update
@@ -101,7 +105,7 @@ export class UserFormComponent implements OnInit {
             };
 
             this.userService.update(this.userId, dto).subscribe(() => {
-                this.router.navigate(['/user'])
+                this.router.navigate(['/user/list'])
             })
         }
     }

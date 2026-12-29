@@ -60,6 +60,13 @@
       formControlName="username"
     />
 
+  <select formControlName="role">
+    <option value={Role.ROLE_USER}>Utilisateur</option>
+    <option value={Role.ROLE_ADMIN}>Administrateur</option>
+  </select>
+
+  <label>Password</label>
+  <input type="text" formControlName="password">
     <!-- PASSWORD -->
     <label class="app-form-label" for="password">
       Password
