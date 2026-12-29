@@ -21,7 +21,7 @@ export class UserList implements OnInit, AfterViewInit {
     private authService = inject(AuthService);
     private router = inject(Router);
 
-    columnsToDisplay = ['id', 'firstName', 'lastName', 'email', 'username'];
+    columnsToDisplay = ['id', 'firstName', 'lastName', 'email', 'username', 'book'];
     dataSource = new MatTableDataSource<User>([]);
 
     @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -98,9 +98,9 @@ export class UserList implements OnInit, AfterViewInit {
         }
     }
 
-    /*onButtonBookClick(parkingId: number): void {
-        this.router.navigate(['/reservation/new'], {
-        queryParams: { parkingId: parkingId }
-        });
-    }*/
+    onButtonBookClick(userId: number): void {
+        this.router.navigate(['/bike-parking-lot/list'], {
+            queryParams: { userId: userId }
+            });
+    }
 }
