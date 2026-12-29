@@ -1,0 +1,20 @@
+:root {
+  /* COLORS */
+  --primary-color: #263b50;
+  --primary-hover: #3b5875;
+
+  --text-color: #263b50;
+  --label-color: #455468;
+
+  --background-color: #f8fafc;
+  --background-light: #f5f7fa;
+
+  --border-color: #dce2e8;
+
+  /* BORDERS */
+  --border-radius: 7px;
+  --border-radius-lg: 12px;
+
+  /* SHADOWS */
+  --shadow-card: 0 4px 15px rgba(0, 0, 0, 0.10);
+}

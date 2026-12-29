@@ -69,13 +69,77 @@ export class Map implements AfterViewInit {
           icon: this.parkingIcon
         })
           .addTo(this.map)
-          .bindPopup(parking.name);
+          .bindPopup(`
+            <div class="popup-content">
+
+              <h3 class="popup-title">${parking.name}</h3>
+
+              <div class="popup-description">
+
+                <p><strong>Capacity:</strong> ${parking.capacity}</p>
+
+                <p><strong>Description:</strong> ${parking.description}</p>
+
+                <div class="popup-bottom-row">
+
+                  <div class="popup-coordinate-block">
+                    <p><strong>Coordinate:</strong></p>
+
+                    <div class="popup-coordinates">
+                      <p>Latitude: ${Number(parking.coordinate.latitude).toFixed(2)}</p>
+                      <p>Longitude: ${Number(parking.coordinate.longitude).toFixed(2)}</p>
+                    </div>
+                  </div>
+
+                  <div class="popup-actions">
+                    <button
+                      type="button"
+                      class="app-button book-button"
+                    >
+                      Book
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          `)
+          
+          // Listen for popup opening
+          .on('popupopen', (event: L.PopupEvent) => {
+
+            const popupElement = event.popup.getElement();
+
+            if (!popupElement) {
+              return;
+            }
+
+            // Retrieve the booking button
+            const button = popupElement.querySelector('.book-button');
+
+            if (!button) {
+              return;
+            }
+
+            // Add click event
+            button.addEventListener('click', () => {
+              if(parking.id === null) {
+                console.error("Parking needs to have an id");
+              }else {
+                this.onButtonBookClick(parking.id);
+              }
+              
+            });
+
+          });
+          
       });
     },
     error: (error) => {
       console.error('Erreur lors du chargement des parkings :', error);
     }
   });
+
 }
 
   constructor() { }
@@ -83,5 +147,13 @@ export class Map implements AfterViewInit {
   ngAfterViewInit(): void {
     this.initMap();
     this.loadParkings();
+  }
+
+  
+
+  onButtonBookClick(parkingId: number): void {
+    this.router.navigate(['/reservation/new'], {
+      queryParams: { parkingId: parkingId }
+    });
   }
 }

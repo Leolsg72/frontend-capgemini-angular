@@ -1,1 +1,24 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* ABSTRACTS */
+@import './styles/abstracts/variables.css';
+
+/* BASE */
+@import './styles/base/typography.css';
+
+
+/* COMPONENTS */
+@import './styles/components/buttons.css';
+@import './styles/components/forms.css';
+@import './styles/components/inputs.css';
+@import './styles/components/labels.css';
+@import './styles/components/tables.css';
+@import './styles/components/page-layout.css';
+@import './styles/components/badges.css';
+@import './styles/components/alerts.css';
+@import './styles/components/popups.css';
+
+/* UTILITIES */
+@import './styles/utilities/flex.css';
+@import './styles/utilities/spacing.css';
+

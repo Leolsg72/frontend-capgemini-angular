@@ -1,0 +1,40 @@
+/* PAGE CONTAINER */
+.app-page-container {
+  width: 85%;
+  max-width: 1200px;
+  margin: 40px auto;
+}
+
+/* PAGE HEADER */
+.app-page-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+/* PAGE TITLE */
+.app-page-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #263b50;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+
+/* PAGE SUBTITLE */
+.app-page-subtitle {
+  font-size: 15px;
+  color: #7a8795;
+  margin: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .app-page-container {
+    width: 95%;
+    margin: 25px auto;
+  }
+
+  .app-page-title {
+    font-size: 25px;
+  }
+}

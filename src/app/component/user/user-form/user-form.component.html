@@ -1,22 +1,86 @@
-<h2>{{ userId === null ? 'Create User' : 'Update User'}}</h2>
 
-<form [formGroup] = "userForm" (ngSubmit) = "submit()">
-  <label>Firstname</label>
-  <input type="text" formControlName="firstName">
+<div class="user-page">
 
-  <label>Lastname</label>
-  <input type="text" formControlName="lastName">
+  <!-- PAGE TITLE -->
+  <h2 class="user-page__title">
+    {{ userId === null ? 'Create User' : 'Update User' }}
+  </h2>
 
-  <label>Email</label>
-  <input type="text" formControlName="email">
+  <form
+    class="app-form-card user-page__form"
+    [formGroup]="userForm"
+    (ngSubmit)="submit()"
+  >
 
-  <label>Username</label>
-  <input type="text" formControlName="username">
+    <!-- FIRSTNAME -->
+    <label class="app-form-label" for="firstName">
+      Firstname
+    </label>
 
-  <label>Password</label>
-  <input type="text" formControlName="password">
+    <input
+      id="firstName"
+      class="app-form-control"
+      type="text"
+      formControlName="firstName"
+    />
 
-  <button type="submit" [disabled]="userForm.invalid">
-    Save
-  </button>
-</form>
+    <!-- LASTNAME -->
+    <label class="app-form-label" for="lastName">
+      Lastname
+    </label>
+
+    <input
+      id="lastName"
+      class="app-form-control"
+      type="text"
+      formControlName="lastName"
+    />
+
+    <!-- EMAIL -->
+    <label class="app-form-label" for="email">
+      Email
+    </label>
+
+    <input
+      id="email"
+      class="app-form-control"
+      type="email"
+      formControlName="email"
+    />
+
+    <!-- USERNAME -->
+    <label class="app-form-label" for="username">
+      Username
+    </label>
+
+    <input
+      id="username"
+      class="app-form-control"
+      type="text"
+      formControlName="username"
+    />
+
+    <!-- PASSWORD -->
+    <label class="app-form-label" for="password">
+      Password
+    </label>
+
+    <input
+      id="password"
+      class="app-form-control"
+      type="password"
+      formControlName="password"
+    />
+
+    <!-- SUBMIT -->
+    <button
+      class="app-button user-page__submit"
+      type="submit"
+      [disabled]="userForm.invalid"
+    >
+      Save
+    </button>
+
+  </form>
+
+</div>

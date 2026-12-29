@@ -61,6 +61,7 @@ export class ReservationFormComponent implements OnInit {
     //Id of the reservation to modify
     // If null we create a new reservation
     reservationId: number | null = null;
+    parkingId: number | null = null;
     
     reservation: Reservation | null = null;
 
@@ -108,6 +109,9 @@ export class ReservationFormComponent implements OnInit {
 
         // Looks for id in the url
         const id = this.route.snapshot.paramMap.get('id');
+        const parkingId = this.route.snapshot.queryParamMap.get('parkingId');
+
+        this.parkingId = parkingId !== null ? Number(parkingId) : null;
 
         
         if (id === null) {
@@ -193,6 +197,13 @@ export class ReservationFormComponent implements OnInit {
     }
 
     private loadCreationData(): void {
+        
+        //Preselect parking if parking id provided
+        if (this.parkingId !== null) {
+            this.reservationForm.patchValue({
+                parkingId: this.parkingId
+            });
+        }
 
         // Retrieve users depending on role
         if (this.isAdmin) {
@@ -211,7 +222,8 @@ export class ReservationFormComponent implements OnInit {
                     this.users.set([user]);
 
                     this.reservationForm.patchValue({
-                        userId: user.id
+                        userId: user.id,
+                        // si le parametre existe mettre a jour le form pour le parking
                     });
                 },
                 error: error => console.error('Error retrieving current user', error)
