@@ -16,6 +16,7 @@
 @import './styles/components/page-layout.css';
 @import './styles/components/badges.css';
 @import './styles/components/alerts.css';
+@import './styles/components/popups.css';
 
 /* UTILITIES */
 @import './styles/utilities/flex.css';

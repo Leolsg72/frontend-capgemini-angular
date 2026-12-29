@@ -26,7 +26,7 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
     private bikeParkingLotService = inject(BikeParkingLotService);
     private authService = inject(AuthService);
     private router = inject(Router);
-    displayedColumns: string[] = ['id', 'name', 'capacity', 'description'];
+    displayedColumns: string[] = ['id', 'name', 'capacity', 'description', 'book'];
     dataSource = new MatTableDataSource<Parking>([]);
 
     @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -101,5 +101,11 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
             this.errorMessage.set("Administrator privileges are required to create a parking.");
             return
         }
+    }
+
+    onButtonBookClick(parkingId: number): void {
+        this.router.navigate(['/reservation/new'], {
+        queryParams: { parkingId: parkingId }
+        });
     }
 }

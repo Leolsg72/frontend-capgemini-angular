@@ -1,0 +1,58 @@
+/* Main popup container */
+.popup-content {
+  min-width: 280px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+/* Title */
+.popup-title {
+  margin: 0 0 15px 0;
+  padding-bottom: 8px;
+  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Description */
+.popup-description {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popup-description p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Bottom section: coordinates + button */
+.popup-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+  gap: 15px;
+}
+
+/* Coordinates */
+.popup-coordinate-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.popup-coordinates {
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #555;
+}
+
+/* Book button */
+.popup-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+}
