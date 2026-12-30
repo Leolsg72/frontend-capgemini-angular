@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, Signal, signal } from "@angular/core";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { MatInputModule } from '@angular/material/input';
 import {
     FormBuilder,
@@ -12,6 +12,7 @@ import {
 import { Reservation } from "../../../models/reservation";
 import { User } from "../../../models/user";
 import { Parking } from "../../../models/parking";
+import { ApiError } from "../../../models/api-error";
 
 
 import { ActivatedRoute, Router } from "@angular/router";
@@ -19,6 +20,8 @@ import { ReservationService } from "../../../services/reservation.service";
 import { UserService } from "../../../services/user.service";
 import { BikeParkingLotService } from "../../../services/bike-parking-lot.service";
 import { AuthService } from "../../../services/auth.service";
+import { ApiErrorService } from "../../../services/api-error.service";
+import { HttpErrorResponse } from '@angular/common/http';
 
 // Validation for date filed
 export const dateOrderValidator: ValidatorFn = (
@@ -55,6 +58,7 @@ export class ReservationFormComponent implements OnInit {
     private userService = inject(UserService);
     private authService = inject(AuthService);
     private bikeParkingLotService = inject(BikeParkingLotService);
+    private apiErrorService = inject(ApiErrorService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
 
@@ -77,6 +81,9 @@ export class ReservationFormComponent implements OnInit {
 
     connectedUserRole: string | null = localStorage.getItem('role');
     isAdmin: boolean = this.connectedUserRole === 'ROLE_ADMIN';
+
+    // Api error message 
+    //apiError = signal<ApiError | null>(null);
 
     //Form
     reservationForm = this.fb.nonNullable.group({
@@ -168,10 +175,19 @@ export class ReservationFormComponent implements OnInit {
                 endDate: values.endDate!
             };
 
+            
 
-            this.reservationService.create(dto).subscribe(() => {
-                this.router.navigate(['/reservations'])
-            })
+
+            this.reservationService.create(dto).subscribe({
+                next: () => {
+                    this.router.navigate(['/reservations'])
+                },
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
+
+            }
+        )
         } else {
             // Update
 
@@ -193,9 +209,15 @@ export class ReservationFormComponent implements OnInit {
                 endDate: values.endDate!
             };
 
-            this.reservationService.update(this.reservationId, dto).subscribe(() => {
-                this.router.navigate(['/reservations'])
-            })
+
+            this.reservationService.update(this.reservationId, dto).subscribe({
+                next: () => {
+                    this.router.navigate(['/reservations'])
+                },
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
+            });
         }
     }
 
@@ -215,7 +237,9 @@ export class ReservationFormComponent implements OnInit {
                 next: page => {
                     this.users.set(page.content);
                 },
-                error: error => console.error('Error retrieving users', error)
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
             });
 
             if (this.userId !== null){
@@ -234,7 +258,9 @@ export class ReservationFormComponent implements OnInit {
                         // si le parametre existe mettre a jour le form pour le parking
                     });
                 },
-                error: error => console.error('Error retrieving current user', error)
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
             });
 
         }
@@ -244,7 +270,9 @@ export class ReservationFormComponent implements OnInit {
             next: page => {
                 this.parkings.set(page.content);
             },
-            error: error => console.error('Error retrieving parkings', error)
+            error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
         });
 
 
@@ -266,14 +294,18 @@ export class ReservationFormComponent implements OnInit {
                                 this.reservationUserName.set(user.username);
                                 this.reservationUserEmail.set(user.email);
                             },
-                            error: error => console.error('Error retrieving user', error)
+                            error: (httpError: HttpErrorResponse) => {
+                                this.apiErrorService.handleError(httpError);
+                            }
                         });
 
                     }
 
                     this.patchReservationForm(reservation);
                 },
-                error: error => console.error('Error retrieving reservation', error)
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
             });
 
         } else {
@@ -295,7 +327,9 @@ export class ReservationFormComponent implements OnInit {
 
                     this.patchReservationForm(this.reservation);
                 },
-                error: error => console.error('Error retrieving reservations', error)
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
             });
 
         }

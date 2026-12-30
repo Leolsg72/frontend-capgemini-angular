@@ -6,12 +6,14 @@ import {
 } from '@angular/forms';
 
 import { UserService } from '../../../services/user.service';
+import { ApiErrorService } from "../../../services/api-error.service";
 import { UserCreationDto } from "../../../models/creation-dto/user-create.dto";
 import { User } from "../../../models/user";
 import { Reservation } from "../../../models/reservation";
 import { Role } from "../../../models/role";
 
 import { ActivatedRoute, Router } from "@angular/router";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
     selector: 'app-user-form',
@@ -22,6 +24,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 export class UserFormComponent implements OnInit {
     private fb = inject(FormBuilder);
     private userService = inject(UserService);
+    private apiErrorService = inject(ApiErrorService);
     private route = inject(ActivatedRoute);
     private router = inject(Router)
 
@@ -60,8 +63,8 @@ export class UserFormComponent implements OnInit {
             this.userId = Number(id);
 
             //getter the information of the user about to be modify
-            this.userService.getById(this.userId).subscribe(
-                user => {
+            this.userService.getById(this.userId).subscribe({
+                next: (user) => {
                     //fil the form
                     this.userForm.patchValue({
                         firstName: user.firstName,
@@ -72,8 +75,10 @@ export class UserFormComponent implements OnInit {
                         role: user.role,
                         reservations: user.reservations
                     });
+                }, error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
-            );
+            });
         }
     }
 
@@ -91,9 +96,13 @@ export class UserFormComponent implements OnInit {
             // Creation
             const dto: UserCreationDto = values;
 
-            this.userService.create(dto).subscribe(() => {
+            this.userService.create(dto).subscribe({
+                next: () => {
                 this.router.navigate(['/user/list']);
-            });
+            }, error: (httpError: HttpErrorResponse) => {
+                this.apiErrorService.handleError(httpError);
+            }
+        });
         } else {
             // Update
             const dto: User = {
@@ -101,8 +110,12 @@ export class UserFormComponent implements OnInit {
                 ...values
             };
 
-            this.userService.update(this.userId, dto).subscribe(() => {
+            this.userService.update(this.userId, dto).subscribe({
+                next: () => {
                 this.router.navigate(['/user/list'])
+                }, error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
             })
         }
     }

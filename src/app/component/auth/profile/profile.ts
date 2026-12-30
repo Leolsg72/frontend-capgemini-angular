@@ -4,8 +4,10 @@ import {FormBuilder,Validators,ReactiveFormsModule} from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
+import { ApiErrorService } from '../../../services/api-error.service';
 import { PasswordHashService } from '../../../services/password-hash.service';
 import { User } from '../../../models/user';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-profile',
@@ -17,6 +19,7 @@ import { User } from '../../../models/user';
 export class Profile implements OnInit {
 
   private authService = inject(AuthService);
+  private apiErrorService = inject(ApiErrorService);
   private passwordHashService = inject(PasswordHashService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
@@ -152,26 +155,8 @@ export class Profile implements OnInit {
 
       },
 
-      error: (error) => {
-
-        this.isLoading.set(false);
-
-        if (error.status === 409) {
-          this.errorMessage.set(
-            'This email address or username is already in use.'
-          );
-        } else if (error.status === 400) {
-          this.errorMessage.set(
-            error.error?.message ||
-            'The information entered is invalid.'
-          );
-        } else {
-          this.errorMessage.set(
-            error.error?.message ||
-            'An error occurred while updating the profile.'
-          );
-        }
-
+      error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
       }
 
     });
@@ -203,18 +188,8 @@ export class Profile implements OnInit {
         this.router.navigate(['/']);
       },
 
-      error: (error) => {
-        this.isDeleting.set(false);
-
-        if (error.status === 409) {
-          this.errorMessage.set(
-            'Your account cannot be deleted because of an existing restriction.'
-          );
-        } else {
-          this.errorMessage.set(
-            'An error occurred while deleting your account.'
-          );
-        }
+      error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
       }
     });
   }

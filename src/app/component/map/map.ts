@@ -3,8 +3,12 @@ import { Router } from '@angular/router';
 import * as L from 'leaflet';
 
 import { BikeParkingLotService } from '../../services/bike-parking-lot.service';
+import { ApiError } from '../../models/api-error';
+
 import { Parking } from '../../models/parking';
 import { Page } from '../../models/page';
+import { ApiErrorService } from '../../services/api-error.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-map',
@@ -16,6 +20,7 @@ export class Map implements AfterViewInit {
 
   private map!: L.Map;
   private parkingService = inject(BikeParkingLotService);
+  private apiErrorService = inject(ApiErrorService);
   private router = inject(Router);
 
   private parkingIcon = L.icon({
@@ -135,10 +140,10 @@ export class Map implements AfterViewInit {
           
       });
     },
-    error: (error) => {
-      console.error('Erreur lors du chargement des parkings :', error);
+    error: (httpError: HttpErrorResponse) => {
+        this.apiErrorService.handleError(httpError);
     }
-  });
+});
 
 }
 

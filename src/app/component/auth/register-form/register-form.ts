@@ -5,10 +5,12 @@ import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
+import { ApiErrorService } from '../../../services/api-error.service';
 import { PasswordHashService } from '../../../services/password-hash.service';
 import { User } from '../../../models/user';
 import { Reservation } from '../../../models/reservation';
 import { Role } from '../../../models/role';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-register-form',
@@ -25,6 +27,7 @@ export class RegisterForm {
 
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private apiErrorService = inject(ApiErrorService);
   private passwordHashService = inject(PasswordHashService);
   private router = inject(Router);
 
@@ -131,25 +134,8 @@ export class RegisterForm {
         this.router.navigate(['/']);
       },
 
-      error: (error) => {
-
-        this.isLoading.set(false);
-
-        if (error.status === 409) {
-          this.errorMessage.set(
-            'This email address or username is already used'
-          );
-        } else if (error.status === 400) {
-          this.errorMessage.set(
-            error.error?.message ||
-            'The information provided is invalid'
-          );
-        } else {
-          this.errorMessage.set(
-            'An error occurred while creating the account. Please try again'
-          );
-        }
-
+      error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
       }
 
     });

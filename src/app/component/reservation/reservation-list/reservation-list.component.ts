@@ -15,6 +15,9 @@ import { UserService } from '../../../services/user.service';
 
 import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
 
+import { ApiErrorService } from '../../../services/api-error.service';
+import { ApiError } from '../../../models/api-error';
+
 @Component({
     selector: 'reservations-list',
     standalone: true,
@@ -27,8 +30,12 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
     private authService = inject(AuthService);
     private userService = inject(UserService);
     private bikeParkingLotService = inject(BikeParkingLotService);
+    private apiErrorService = inject(ApiErrorService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
+
+    // Api error message 
+    apiError = signal<ApiError | null>(null);
 
     displayedColumns: string[] = [
         'id',
@@ -126,17 +133,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                         reservation => reservation.id !== idReservation
                     );
                 },
-                error: (error: HttpErrorResponse) => {
-                    if (error.status === 403) {
-                        this.errorMessage.set("Administrator privileges are required to delete this reservation.");
-                    } else if (error.status === 404) {
-                        console.log("error 404");
-                        this.errorMessage.set("The requested reservation could not be found.");
-                    } else if (error.status === 0) {
-                        this.errorMessage.set("The server is currently unavailable.");
-                    } else {
-                        this.errorMessage.set("Somethong went wring when trying to delete this reservation.");
-                    }
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
             })
         } else {
@@ -156,8 +154,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                 next: (page) => {
                     this.dataSource.data = page.content;
                 },
-                error: (error) => {
-                    console.error('Error retrieving all reservations.', error);
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
             })
         } else {
@@ -172,8 +170,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
             next: (meUser) => {
                 this.dataSource.data = meUser.reservations;
             },
-            error: (error) => {
-                console.error('Error retrieving my reservations', error);
+            error: (httpError: HttpErrorResponse) => {
+                this.apiErrorService.handleError(httpError);
             }
         })
 
@@ -186,8 +184,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                 next: (user) => {
                     this.dataSource.data = user.reservations;
                 },
-                error: (error) => {
-                    console.error(`Error retrieving user ${userId} reservations`, error);
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
             })
         } else {
@@ -203,13 +201,17 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                 next: (bikeParkingLot) => {
                     this.dataSource.data = bikeParkingLot.reservations;
                 },
-                error: (error) => {
-                    console.error(`Error retrieving bike parking lot ${parkingId} reservations`, error);
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
             })
         } else {
             console.error('You need Admin permisons to load a specific bike parking lot reservations');
         }
 
-    }     
+    }
+    
+    closeApiError(): void {
+        this.apiError.set(null);
+    }
 }

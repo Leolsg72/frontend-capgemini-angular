@@ -4,6 +4,7 @@ import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 
 import { User } from "../../../models/user";
 import { UserService } from '../../../services/user.service';
+import { ApiErrorService } from '../../../services/api-error.service';
 
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
@@ -19,6 +20,7 @@ export class UserList implements OnInit, AfterViewInit {
 
     private userService = inject(UserService);
     private authService = inject(AuthService);
+    private apiErrorService = inject(ApiErrorService);
     private router = inject(Router);
 
     columnsToDisplay = ['id', 'firstName', 'lastName', 'email', 'username', 'book'];
@@ -41,8 +43,8 @@ export class UserList implements OnInit, AfterViewInit {
             console.log("User retrieved :", data);
             this.dataSource.data = data.content;
         },
-        error: (error) => {
-            console.error('Error when gathering users', error);
+        error: (httpError: HttpErrorResponse) => {
+            this.apiErrorService.handleError(httpError);
         }
       });
     }
@@ -70,17 +72,8 @@ export class UserList implements OnInit, AfterViewInit {
                         user => user.id !== userId
                     );
                 },
-                error: (error: HttpErrorResponse) => {
-                    if (error.status === 403) {
-                        this.errorMessage.set("Administrator privileges are required to delete this user.");
-                    } else if (error.status === 404) {
-                        console.log("error 404");
-                        this.errorMessage.set("The requested user could not be found.");
-                    } else if (error.status === 0) {
-                        this.errorMessage.set("The server is currently unavailable.");
-                    } else {
-                        this.errorMessage.set("Something went wrong when trying to delete this user.");
-                    }
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
             })
         } else {
