@@ -7,7 +7,7 @@ export interface User {
     lastName: string;
     email: string;
     username: string;
-    password: string;
+    password: string | undefined;
     role: Role;
     reservations: Reservation[];
 }

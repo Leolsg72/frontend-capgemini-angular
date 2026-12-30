@@ -8,6 +8,7 @@ import { AuthService } from '../../../services/auth.service';
 import { PasswordHashService } from '../../../services/password-hash.service';
 import { User } from '../../../models/user';
 import { Reservation } from '../../../models/reservation';
+import { Role } from '../../../models/role';
 
 @Component({
   selector: 'app-register-form',
@@ -117,7 +118,7 @@ export class RegisterForm {
       email: values.email.trim(),
       username: values.username.trim(),
       password: this.passwordHashService.hashPassword(values.password),
-      role: 'ROLE_USER',
+      role: Role.ROLE_USER,
       reservations: values.reservations
     };
 
