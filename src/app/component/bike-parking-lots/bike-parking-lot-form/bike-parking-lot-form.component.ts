@@ -6,10 +6,13 @@ import {
 } from '@angular/forms';
 
 import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
+import { ApiErrorService } from "../../../services/api-error.service";
+
 import { Parking } from "../../../models/parking";
 import { Reservation } from "../../../models/reservation";
 
 import { ActivatedRoute, Router } from "@angular/router";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
     selector: 'app-bike-parking-lot-form',
@@ -21,6 +24,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 export class BikeParkingLotFormComponent implements OnInit {
     private fb = inject(FormBuilder);
     private bikeParkingLotService = inject(BikeParkingLotService);
+    private apiErrorService = inject(ApiErrorService);
     private route = inject(ActivatedRoute);
     private router = inject(Router)
 
@@ -63,8 +67,8 @@ export class BikeParkingLotFormComponent implements OnInit {
             this.bikeParkingLotId = Number(id);
 
             //gether the information of the bike parking lot about to be modify
-            this.bikeParkingLotService.getById(this.bikeParkingLotId).subscribe(
-                bikeParkingLot => {
+            this.bikeParkingLotService.getById(this.bikeParkingLotId).subscribe({
+                next: (bikeParkingLot) => {
                     //fil the form
                     this.bikeParkingLotForm.patchValue({
                         name: bikeParkingLot.name,
@@ -78,8 +82,10 @@ export class BikeParkingLotFormComponent implements OnInit {
                         },
                         reservations: bikeParkingLot.reservations
                     });
+                }, error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
-            );
+            });
         }
     }
 
@@ -100,9 +106,13 @@ export class BikeParkingLotFormComponent implements OnInit {
                 ...values
             };
 
-            this.bikeParkingLotService.create(dto).subscribe(() => {
+            this.bikeParkingLotService.create(dto).subscribe({
+            next: () => {
                 this.router.navigate(['/bike-parking-lot/list']);
-            });
+            }, error: (httpError: HttpErrorResponse) => {
+                this.apiErrorService.handleError(httpError);
+            }
+        });
         } else {
             // Update
             const dto: Parking = {
@@ -110,8 +120,12 @@ export class BikeParkingLotFormComponent implements OnInit {
                 ...values
             };
 
-            this.bikeParkingLotService.update(this.bikeParkingLotId, dto).subscribe(() => {
-                this.router.navigate(['/bike-parking-lot/list'])
+            this.bikeParkingLotService.update(this.bikeParkingLotId, dto).subscribe({
+                next: () => {
+                    this.router.navigate(['/bike-parking-lot/list'])
+                }, error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
+                }
             })
         }
     }

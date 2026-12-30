@@ -5,10 +5,11 @@ import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 import { Router } from '@angular/router';
 
 import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
-
+import { ApiError } from '../../../models/api-error';
 import { Parking } from '../../../models/parking';
 import { AuthService } from '../../../services/auth.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ApiErrorService } from '../../../services/api-error.service';
 
 
 
@@ -25,6 +26,7 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
 
     private bikeParkingLotService = inject(BikeParkingLotService);
     private authService = inject(AuthService);
+    private apiErrorService = inject(ApiErrorService);
     private router = inject(Router);
     displayedColumns: string[] = ['id', 'name', 'capacity', 'description', 'book'];
     dataSource = new MatTableDataSource<Parking>([]);
@@ -46,8 +48,8 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
             next: (page) => {
                 this.dataSource.data = page.content;
             },
-            error: (error) => {
-                console.error('Error when gathering parkings', error);
+            error: (httpError: HttpErrorResponse) => {
+                this.apiErrorService.handleError(httpError);
             }
         })
     }
@@ -75,17 +77,8 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
                         parking => parking.id !== idParking
                     );
                 },
-                error: (error: HttpErrorResponse) => {
-                    if (error.status === 403) {
-                        this.errorMessage.set("Administrator privileges are required to delete this bike parking lot.");
-                    } else if (error.status === 404) {
-                        console.log("error 404");
-                        this.errorMessage.set("The requested bike parking lot could not be found.");
-                    } else if (error.status === 0) {
-                        this.errorMessage.set("The server is currently unavailable.");
-                    } else {
-                        this.errorMessage.set("Somethong went wring when trying to delete this bike parking lot.");
-                    }
+                error: (httpError: HttpErrorResponse) => {
+                    this.apiErrorService.handleError(httpError);
                 }
             })
         } else {
