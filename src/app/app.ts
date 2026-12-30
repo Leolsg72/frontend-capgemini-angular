@@ -3,9 +3,11 @@ import { RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { Navbar } from './component/navbar/navbar';
 
+import { AppToastComponent } from './component/alerts/app-toast.component';
+
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar],
+  imports: [RouterOutlet, Navbar, AppToastComponent],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })

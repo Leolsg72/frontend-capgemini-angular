@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiError } from '../models/api-error';
 
@@ -7,12 +7,16 @@ import { ApiError } from '../models/api-error';
 })
 export class ApiErrorService {
 
-    handleError(httpError: HttpErrorResponse): ApiError {
+    // Global error state
+    apiError = signal<ApiError | null>(null);
 
-        // Retrieve the error sent by Spring Boot
+    // Transform HTTP error into ApiError
+    handleError(httpError: HttpErrorResponse): void {
+
         const backendError = httpError.error as Partial<ApiError> | null;
 
-        return {
+        this.apiError.set({
+
             timestamp: backendError?.timestamp ?? new Date().toISOString(),
 
             status: backendError?.status ?? httpError.status,
@@ -23,6 +27,12 @@ export class ApiErrorService {
                 ?? 'An unexpected error occurred.',
 
             details: backendError?.details ?? {}
-        };
+
+        });
+    }
+
+    // Close notification
+    clearError(): void {
+        this.apiError.set(null);
     }
 }
