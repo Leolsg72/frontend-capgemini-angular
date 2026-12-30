@@ -22,3 +22,11 @@
 @import './styles/utilities/flex.css';
 @import './styles/utilities/spacing.css';
 
+body {
+  margin: 0;
+}
+
+app-root {
+  display: block;
+  padding-top: 70px;
+}

@@ -18,6 +18,10 @@
                 }
 
                 <a routerLink="/profile" routerLinkActive="active">Profile</a>
+
+                @if (authService.isAdmin()) {
+                    <a routerLink="/docs" routerLinkActive="active">Docs</a>
+                }
             }
 
         </div>

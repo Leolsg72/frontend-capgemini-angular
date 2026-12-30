@@ -15,6 +15,7 @@ import { ReservationListComponent } from './component/reservation/reservation-li
 import { Profile } from './component/auth/profile/profile';
 import { RegisterForm } from './component/auth/register-form/register-form';
 import { HomePage } from './component/home-page/home-page';
+import { Docs } from './component/docs/docs';
 
 export const routes: Routes = [
 
@@ -136,6 +137,12 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         component: ReservationListComponent,
         data: { scope: 'parking' }
+    },
+
+    {
+        path: 'docs',
+        canActivate: [adminGuard],
+        component: Docs
     }
 
 ];

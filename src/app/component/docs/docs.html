@@ -1,0 +1,1230 @@
+<div class="docs-page">
+  <div class="docs-layout">
+    <main class="docs-content">
+      <section class="docs-section" id="functional">
+        <span class="section-number">PARTIE 01</span>
+        <h2>Spécifications fonctionnelles</h2>
+        <div class="docs-subsection" id="roles">
+          <h3>1.1 Rèles et authentification</h3>
+          <div class="role-grid">
+            <article class="role-card">
+              <span class="role-badge user">ROLE_USER</span>
+              <h4>Utilisateur</h4>
+              <ul>
+                <li>Créer un compte et se connecter.</li>
+                <li>Consulter la carte des parkings.</li>
+                <li>Consulter la liste des parkings.</li>
+                <li>Créer, consulter, modifier et supprimer ses réservations.</li>
+                <li>Consulter et modifier son profil.</li>
+                <li>Supprimer son compte.</li>
+              </ul>
+            </article>
+            <article class="role-card">
+              <span class="role-badge admin"> ROLE_ADMIN </span>
+              <h4>Administrateur</h4>
+              <ul>
+                <li>Accéder aux fonctionnalités utilisateur.</li>
+                <li>Consulter la liste des utilisateurs.</li>
+                <li>Créer, modifier et supprimer des utilisateurs.</li>
+                <li>Créer, modifier et supprimer des parkings.</li>
+                <li>Gérer les capacités des parkings.</li>
+                <li>Créer, modifier et supprimer des réservations.</li>
+              </ul>
+            </article>
+          </div>
+          <h4>Processus d'authentification</h4>
+          <ul>
+            <li>Un JWT valide 24 heures, stocké côté client.</li>
+            <li>
+              Le token contient
+              <b> l'identifiant </b>
+              de l'utilisateur, son
+              <b> email </b>
+              son
+              <b> role </b>
+              ainsi que la
+              <b> date d'instanciation </b>
+              et la
+              <b> date d'expiration </b>
+              .
+            </li>
+            <li>
+              Chaque requête inclut le token dans l'en-tête
+              <b> Authorization </b>
+              gr&acirc;ce à
+              <b> l'interceptor </b>
+              .
+            </li>
+            <li>
+                Vérifier le contenu d'un token et sa signature : 
+                <a href="https://www.token.dev/">https://www.token.dev</a>
+            </li>
+            <li>
+                Générer un secret : 
+                <a href="https://jwtsecretkeygenerator.com/">https://jwtsecretkeygenerator.com/</a>
+            </li>
+            <li>
+                Mettre en place le JWT : 
+                <a href="https://www.boardinfinity.com/blog/spring-boot-jwt-authentication-guide/">https://www.boardinfinity.com/blog/spring-boot-jwt-authentication-guide/</a>
+            </li>    
+          </ul>
+        </div>
+        <div class="docs-subsection" id="pages">
+          <h3>1.2 Pages de l'application</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Page</th>
+                  <th>Accès</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Accueil</td>
+                  <td>Public</td>
+                  <td>Présentation du service.</td>
+                </tr>
+                <tr>
+                  <td>Connexion</td>
+                  <td>Public</td>
+                  <td>Authentification d'un utilisateur.</td>
+                </tr>
+                <tr>
+                  <td>Inscription</td>
+                  <td>Public</td>
+                  <td>Création d'un compte utilisateur.</td>
+                </tr>
+                <tr>
+                  <td>Carte</td>
+                  <td>Connecté</td>
+                  <td>
+                    Visualisation géographique des parkings vélo.
+                    <br>
+                    <a href="https://leafletjs.com/">https://leafletjs.com/</a>
+                    <br>
+                    <a href="https://www.digitalocean.com/community/tutorials/angular-angular-and-leaflet">https://www.digitalocean.com/community/tutorials/angular-angular-and-leaflet</a>
+                    </td>
+                </tr>
+                <tr>
+                  <td>Réservations</td>
+                  <td>Connecté / Admin pour toutes les réservations</td>
+                  <td>Consultation et gestion des réservations personnelles.</td>
+                </tr>
+                <tr>
+                  <td>Parkings</td>
+                  <td>Connecté / Admin pour modification</td>
+                  <td>Consultation et gestion des parkings.</td>
+                </tr>
+                <tr>
+                  <td>Profil</td>
+                  <td>Connecté</td>
+                  <td>Consultation et modification des informations personnelles.</td>
+                </tr>
+                <tr>
+                  <td>Utilisateurs</td>
+                  <td>Administrateur</td>
+                  <td>Gestion des comptes utilisateurs.</td>
+                </tr>
+                <tr>
+                  <td>Documentation</td>
+                  <td>Administrateur</td>
+                  <td>Consultation des spécifications du projet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Protection des pages</h4>
+          <p>
+            Chaque page est protégée en amont par un guard. Celui-ci vérifie si l'utilisateur
+            souhaitant accéder à la page possède le niveau d'accréditation
+            nécessaire.
+          </p>
+          <ul>
+            <li>
+              <b> guest-guard </b>
+              authorise uniquement les visiteurs non connectés.
+            </li>
+            <li>
+              <b> authenticated-guard </b>
+              authorise les personnes connectées.
+            </li>
+            <li>
+              <b> admin-guard </b>
+              authorise les administrateurs.
+            </li>
+          </ul>
+        </div>
+        <div class="docs-subsection" id="business-rules">
+          <h3>1.3 Règles métiers</h3>
+          <h4>Gestion des utilisateurs</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Règle</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>R_USER_01</td>
+                <td>L'adresse email doit être unique</td>
+              </tr>
+              <tr>
+                <td>R_USER_02</td>
+                <td>Le nom d'utilisateur doit être unique</td>
+              </tr>
+              <tr>
+                <td>R_USER_03</td>
+                <td>
+                  Un utilisateur doit avoir un prénom, nom de famille, nom d'utilisateur, email, rôle et
+                  mot de passe.
+                </td>
+              </tr>
+              <tr>
+                <td>R_USER_04</td>
+                <td>Un compte administrateur doit toujours être présent.</td>
+              </tr>
+              <tr>
+                <td>R_USER_05</td>
+                <td>La modification du mot de passe est facultative lors de la modification du profil.</td>
+              </tr>
+              <tr>
+                <td>R_USER_06</td>
+                <td>Supprimer un utilisateur supprime toutes ses réservations.</td>
+              </tr>
+              <tr>
+                <td>R_USER_07</td>
+                <td>
+                  Un utilisateur lambda ne peux intéragir que avec ses propres réservations, tandis qu'un
+                  admin peut toutes les manipuler.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <h4>Gestion des parkings</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Règle</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>R_PARKING_01</td>
+                <td>Le nom d'un parking doit être unique.</td>
+              </tr>
+              <tr>
+                <td>R_PARKING_02</td>
+                <td>
+                  Un parking n'est associé qu'à un seul point géographique et un point
+                  géographique correspond à un seul parking.
+                </td>
+              </tr>
+              <tr>
+                <td>R_PARKING_03</td>
+                <td>
+                  Un parking doit avoir un nom, une capacité et un point GPS. La description est facultative.
+                </td>
+              </tr>
+              <tr>
+                <td>R_PARKING_04</td>
+                <td>Le nombre de places disponible pour un parking doit être positif ou nul.</td>
+              </tr>
+              <tr>
+                <td>R_PARKING_05</td>
+                <td>
+                  La capacité ne peut pas être inférieure au nombre maximal de places
+                  réservées simultanément.
+                </td>
+              </tr>
+              <tr>
+                <td>R_PARKING_06</td>
+                <td>
+                  La disponibilité dépend des réservations actives sur une période
+                  donnée.
+                </td>
+              </tr>
+              <tr>
+                <td>R_PARKING_07</td>
+                <td>Supprimer un parking supprime ses réservations.</td>
+              </tr>
+              <tr>
+                <td>R_PARKING_08</td>
+                <td>
+                  Un parking possédant des réservations en cours ne peut pas être supprimé.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <h4>Gestion des réservations</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Règle</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>R_RESERVATION_01</td>
+                <td>Une réservation est associée à un utilisateur et un parking.</td>
+              </tr>
+              <tr>
+                <td>R_RESERVATION_02</td>
+                <td>
+                  Une réservation doit avoir une quantité de places, une date de fin et de début.
+                </td>
+              </tr>
+              <tr>
+                <td>R_RESERVATION_03</td>
+                <td>La date de début doit précéder la date de fin.</td>
+              </tr>
+              <tr>
+                <td>R_RESERVATION_04</td>
+                <td>La date de début doit être postérieure à la date actuelle.</td>
+              </tr>
+              <tr>
+                <td>R_RESERVATION_05</td>
+                <td>La quantité réservée doit être strictement positive.</td>
+              </tr>
+              <tr>
+                <td>R_RESERVATION_06</td>
+                <td>
+                  La quantité demandée doit être disponible pour la période demandée.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <!-- TECHNIQUE -->
+      <section class="docs-section" id="technical">
+        <span class="section-number"> PARTIE 02 </span>
+        <h2>Spécifications techniques</h2>
+        <div class="docs-subsection" id="architecture">
+          <h3>2.1 Architecture et stack technique</h3>
+          <div class="architecture-grid">
+            <article class="tech-card">
+              <span class="tech-label"> FRONTEND </span>
+              <h4>Angular</h4>
+              <ul>
+                <li>Angular 21</li>
+                <li>TypeScript</li>
+                <li>HTML / CSS</li>
+                <li>Angular Router</li>
+                <li>Reactive Forms</li>
+                <li>HttpClient</li>
+                <li>Leaflet / OpenStreetMap</li>
+              </ul>
+            </article>
+            <article class="tech-card">
+              <span class="tech-label"> BACKEND </span>
+              <h4>Spring Boot</h4>
+              <ul>
+                <li>Java 25</li>
+                <li>Spring Boot</li>
+                <li>Spring Web</li>
+                <li>Spring Data JPA</li>
+                <li>Spring Security</li>
+                <li>JWT</li>
+                <li>Hibernate</li>
+              </ul>
+            </article>
+            <article class="tech-card">
+              <span class="tech-label"> PERSISTANCE </span>
+              <h4>Base de données</h4>
+              <ul>
+                <li>SGBD : MariaDB</li>
+                <li>ORM : Hibernate</li>
+                <li>Accès aux données : Spring Data JPA</li>
+                <li>Modèle relationnel</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+        <div class="docs-subsection" id="data-model">
+          <h3>2.2 Modèle de données</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Table</th>
+                <th>Attributs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>utilisateur</td>
+                <td>
+                  <b>
+                    <u> id </u>
+                  </b>
+                  , nom, prenom, mail, password, username, role
+                </td>
+              </tr>
+              <tr>
+                <td>velo</td>
+                <td>
+                  <b>
+                    <u> id </u>
+                  </b>
+                  , nom, quantite, description
+                </td>
+              </tr>
+              <tr>
+                <td>coordonnees</td>
+                <td>
+                  <b>
+                    <u> id </u>
+                  </b>
+                  ,
+                  <b> #velo_id </b>
+                  , latitude, longitude
+                </td>
+              </tr>
+              <tr>
+                <td>reservation</td>
+                <td>
+                  <b>
+                    <u> id </u>
+                  </b>
+                  ,
+                  <b> #utilisateur_id </b>
+                  ,
+                  <b> #velo_id </b>
+                  , reservation, date_debut, date_fin
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="info-card">
+            <h4>Relations entre tables</h4>
+            <ul>
+              <li>Un utilisateur peut posséder plusieurs réservations.</li>
+              <li>Un parking peut être associé à plusieurs réservations.</li>
+              <li>
+                Un parking possède une coordonnée géographique et à une coordonnée
+                géographique ne peut exister qu'un seul parking.
+              </li>
+              <li>Chaque réservation appartient à un utilisateur et à un parking.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="docs-subsection" id="api">
+          <h3>2.3 API REST</h3>
+          <h4>Authentification - /api/auth</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Méthode</th>
+                  <th>Endpoint</th>
+                  <th>Description</th>
+                  <th>Accès</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>POST</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/auth/login</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "email": "adresse@email.com",
+  "password": "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09"
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 1,
+  "email": "adresse@email.com",
+  "role": "ROLE_USER",
+  "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjb21wdGVAYWRtaW4uY29tIiwidXNlcklkIjox
+  LCJyb2xlcyI6WyJST0xFX0FETUlOIl0sImlhdCI6MTc5ODY1MTc2MSwiZXhwIjoxNzk4NzM4MTYxfQ.CNCNozj
+  Sl2iwdyLHgmUKO6OPVNIiQW-a5Qiopmz-TZk"
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Connexion d'un utilisateur.</td>
+                  <td>Public</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/auth/register</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id": null,
+  "firstName": "Patrick",
+  "lastName": "Martin",
+  "email": "patrick.martin@example.com",
+  "username": "patoche37",
+  "password": "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+  "role": "ROLE_USER",
+  "reservations": null
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 12,
+  "email": "patrick.martin@example.com",
+  "role": "ROLE_USER",
+  "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjb21wdGVAdXNlci5jb20iLCJ1c2VySWQiOjIs
+  InJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpYXQiOjE3OTg2NTI3ODksImV4cCI6MTc5ODczOTE4OX0.m4RqlsKx5D
+  IZ-Raou9-pmxfbOaUyvfBBrRZM-AAw_i4"
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Inscription d'un utilisateur.</td>
+                  <td>Public</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/auth/me</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 12,
+  "firstName": "Patrick",
+  "lastName": "Martin",
+  "email": "patrick.martin@example.com",
+  "username": "patoche37",
+  "password": "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+  "role": "ROLE_USER",
+  "reservations": []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Récupération du profil connecté.</td>
+                  <td>Connecté</td>
+                </tr>
+                <tr>
+                  <td>PUT</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/auth/me</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id": 12,
+  "firstName": "Patrick",
+  "lastName": "Martin",
+  "email": "patrick.martin37@example.com",
+  "username": "patoche37",
+  "password": null,
+  "role": "ROLE_USER",
+  "reservations": []
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 12,
+  "email": "patrick.martin37@example.com",
+  "role": "ROLE_USER",
+  "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjb21wdGVAdXNlci5jb20iLCJ1c2VySWQiOjIs
+  InJvbGVzIjpbIlJPTEVfVVNFUiJdLCJpYXQiOjE3OTg2NTI3ODksImV4cCI6MTc5ODczOTE4OX0.m4RqlsKx5D
+  IZ-Raou9-pmxfbOaUyvfBBrRZM-AAw_i4"
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Modification du profil connecté.</td>
+                  <td>Connecté</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/auth/me</summary>
+                      <div class="api-example-body">
+                        <p>
+                          Cette opération ne nécessite pas de corps JSON et ne renvoie pas de corps JSON.
+                        </p>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Suppression du compte connecté.</td>
+                  <td>Connecté</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Utilisateurs - /api/users</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Méthode</th>
+                  <th>Endpoint</th>
+                  <th>Description</th>
+                  <th>Accès</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/users</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "content": [
+    &#123;
+      "id": 12,
+      "firstName": "Patrick",
+      "lastName": "Martin",
+      "email": "patrick.martin@example.com",
+      "username": "patoche37",
+      "password": "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+      "role": "ROLE_USER",
+      "reservations": []
+    &#125;
+  ],
+  "totalElements": 1,
+  "totalPages": 1,
+  "number": 0,
+  "size": 10
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Liste paginée des utilisateurs.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/users/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 12,
+  "firstName": "Patrick",
+  "lastName": "Martin",
+  "email": "patrick.martin@example.com",
+  "username": "patoche37",
+  "password": "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+  "role": "ROLE_USER",
+  "reservations": []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Détail d'un utilisateur.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/users</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id": null,
+  "firstName": "Jean",
+  "lastName": "Dupres",
+  "email": "jean.dupres@example.com",
+  "username": "jean.dupres",
+  "password": "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+  "role": "ROLE_USER",
+  "reservations": null
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 13,
+  "firstName": "Jean",
+  "lastName": "Dupres",
+  "email": "jean.dupres@example.com",
+  "username": "jean.dupres",
+  "password" : "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+  "role": "ROLE_USER",
+  "reservations": []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Création d'un utilisateur.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>PUT</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/users/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id": 13,
+  "firstName": "Jean",
+  "lastName": "Dupres",
+  "email": "jean.dupres@example.com",
+  "username": "jean.dupres45",
+  "password": null,
+  "role": "ROLE_USER",
+  "reservations": []
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 13,
+  "firstName": "Jean",
+  "lastName": "Dupres",
+  "email": "jean.dupres@example.com",
+  "username": "jean.dupres45",
+  "password" : "cc66576333f36fb04050e842039951ddbdb54b5dcca031a5eb5861fa1e1a1f09",
+  "role": "ROLE_USER",
+  "reservations": []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Modification d'un utilisateur.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/users/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <p>
+                          Cette opération ne nécessite pas de corps JSON et ne renvoie pas de corps JSON.
+                        </p>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Suppression d'un utilisateur.</td>
+                  <td>Admin</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Parkings - /api/bike-parking-lots</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Méthode</th>
+                  <th>Endpoint</th>
+                  <th>Description</th>
+                  <th>Accès</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/bike-parking-lots</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "content": [
+    &#123;
+      "id": 3,
+      "name": "accroche-velo.1",
+      "capacity": 20,
+      "description": "Près de la gare",
+      "coordinate": &#123;
+        "id" : 5,
+        "parkingId" : 3,
+        "latitude": 47.389,
+        "longitude": 0.691
+      &#125;,
+      "reservations" : []
+    &#125;
+  ],
+  "totalElements": 1,
+  "totalPages": 1,
+  "number": 0,
+  "size": 10
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Liste paginée des parkings à vélo.</td>
+                  <td>Connecté</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/bike-parking-lots/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 3,
+  "name": "accroche-velo.1",
+  "capacity": 20,
+  "description": "Près de la gare",
+  "coordinate": &#123;
+    "id" : 5,
+    "parkingId" : 3,
+    "latitude": 47.389,
+    "longitude": 0.691
+  &#125;,
+  "reservations" : []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Détail d'un parking à vélo.</td>
+                  <td>Connecté</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/bike-parking-lots</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id" : null,
+  "name": "accroche-velo.6",
+  "capacity": 12,
+  "description": null,
+  "coordinate": &#123;
+    "id" : null,
+    "parkingId" : null,
+    "latitude": 48.345,
+    "longitude": 4.691
+  &#125;,
+  "reservations" : null
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 7,
+  "name": "accroche-velo.6",
+  "capacity": 12,
+  "description": null,
+  "coordinate": &#123;
+    "id" : 12,
+    "parkingId" : 7,
+    "latitude": 48.345,
+    "longitude": 4.691
+  &#125;,
+  "reservations" : []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Création d'un parking à vélo.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>PUT</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/bike-parking-lots/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id" : 7,                          
+  "name": "accroche-velo.6",
+  "capacity": 31,
+  "description": "Très beau parking à vélo.",
+  "coordinate": &#123;
+    "id" : 12,
+    "parkingId" : 7,
+    "latitude": 49.3,
+    "longitude": 4.0
+  &#125;,
+  "reservations": null
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 7,
+  "name": "accroche-velo.6",
+  "capacity": 31,
+  "description": "Très beau parking à vélo.",
+  "coordinate": &#123;
+     "id" : 12,
+    "parkingId" : 7,
+    "latitude": 47.389,
+    "longitude": 0.691
+  &#125;,
+  "reservations" : []
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Modification d'un parking à vélo.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/bike-parking-lots/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <p>
+                          Cette opération ne nécessite pas de corps JSON et ne renvoie pas de corps JSON.
+                        </p>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Suppression d'un parking à vélo.</td>
+                  <td>Admin</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Reservations - /api/reservations</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Méthode</th>
+                  <th>Endpoint</th>
+                  <th>Description</th>
+                  <th>Accès</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/reservations</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "content": [
+    &#123;
+      "id": 42,
+      "userId": 1,
+      "userEmail" : "jean.claude@laposte.net",
+      "parkingId": 9,
+      "parkingName" : "accroche-velo.9",
+      "quantity": 2,
+      "startDate": "2026-12-30T09:00:00",
+      "endDate": "2026-12-30T12:00:00"
+    &#125;
+  ],
+  "totalElements": 1,
+  "totalPages": 1,
+  "number": 0,
+  "size": 10
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Liste paginée des réservations de tous les utilisateurs.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/reservations/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <p>Aucun corps JSON n'est attendu.</p>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 42,
+  "userId": 1,
+  "userEmail" : "jean.claude@laposte.net",
+  "parkingId": 9,
+  "parkingName" : "accroche-velo.9",
+  "quantity": 2,
+  "startDate": "2026-12-30T09:00:00",
+  "endDate": "2026-12-30T12:00:00"
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Détail d'une réservation.</td>
+                  <td>Admin</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/reservations</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id" : null,
+  "userId" : 1,
+  "userEmail" : null
+  "parkingId": 9,
+  "parkingName" : null,
+  "quantity": 2,
+  "startDate": "2026-12-30T09:00:00",
+  "endDate": "2026-12-30T12:00:00"
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id": 42,
+  "userId" : 1,
+  "userEmail" : "jean.claude@laposte.net",
+  "parkingId": 9,
+  "parkingName" : "accroche-velo.9",
+  "quantity": 2,
+  "startDate": "2026-12-30T09:00:00",
+  "endDate": "2026-12-30T12:00:00"
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Création d'une réservation.</td>
+                  <td>Connecté</td>
+                </tr>
+                <tr>
+                  <td>PUT</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/reservations/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <h5>Corps de la requête</h5>
+                        <pre><code>&#123;
+  "id" : 42,
+  "userId" : 1,
+  "userEmail" : null,
+  "parkingId": 9,
+  "parkingName" : null,
+  "quantity": 19,
+  "startDate": "2026-12-30T09:00:00",
+  "endDate": "2026-12-30T12:00:00"
+&#125;</code></pre>
+                        <h5>Exemple de réponse</h5>
+                        <pre><code>&#123;
+  "id" : 42,
+  "userId" : 1,
+  "userEmail" : "jean.claude@laposte.net",
+  "parkingId": 9,
+  "parkingName" : "accroche-velo.9",
+  "quantity": 19,
+  "startDate": "2026-12-30T09:00:00",
+  "endDate": "2026-12-30T12:00:00"
+&#125;</code></pre>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Modification d'une réservation.</td>
+                  <td>Connecté</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td>
+                    <details class="api-example">
+                      <summary>/api/reservations/&#123;id&#125;</summary>
+                      <div class="api-example-body">
+                        <p>
+                          Cette opération ne nécessite pas de corps JSON et ne renvoie pas de corps JSON.
+                        </p>
+                      </div>
+                    </details>
+                  </td>
+                  <td>Suppression d'une réservation.</td>
+                  <td>Connecté</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="docs-subsection" id="validation">
+          <h3>2.4 Formats et validation des données</h3>
+          <h4>Utilisateurs</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Champ</th>
+                  <th>Règle / Régex</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>nom</td>
+                  <td>
+                    Obligatoire, 100 caractères maximum, accents, apostrophes et séparateurs
+                    autorisés.
+                  </td>
+                </tr>
+                <tr>
+                  <td>prenom</td>
+                  <td>
+                    Obligatoire, 100 caractères maximum, accents, apostrophes et séparateurs
+                    autorisés.
+                  </td>
+                </tr>
+                <tr>
+                  <td>mail</td>
+                  <td>Obligatoire, format email valide, 100 caractères maximum, unique.</td>
+                </tr>
+                <tr>
+                  <td>username</td>
+                  <td>
+                    Obligatoire, 8 à 100 caractères, caractères alphanumériques,
+                    spéciaux et séparateurs autorisés.
+                  </td>
+                </tr>
+                <tr>
+                  <td>password</td>
+                  <td>
+                    Obligatoire à la création, 8 à 100 caractères, au moins une minuscule,
+                    une majuscule, un chiffre et un caractère spécial.
+                  </td>
+                </tr>
+                <tr>
+                  <td>role</td>
+                  <td>ROLE_USER ou ROLE_ADMIN.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Parkings</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Champ</th>
+                  <th>Règle / Régex</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>nom</td>
+                  <td>Obligatoire, 100 caractères maximum et unique</td>
+                </tr>
+                <tr>
+                  <td>quantite</td>
+                  <td>Obligatoire, entier positif ou nul.</td>
+                </tr>
+                <tr>
+                  <td>description</td>
+                  <td>Facultatif, 200 caractères maximum.</td>
+                </tr>
+                <tr>
+                  <td>coordonnes</td>
+                  <td>Obligatoires, valeurs géographiques valides.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>Reservations</h4>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Champ</th>
+                  <th>Règle / Régex</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>reservation</td>
+                  <td>Obligatoire, entier strictement positif.</td>
+                </tr>
+                <tr>
+                  <td>date_debut</td>
+                  <td>Obligatoire, format ISO 8601.</td>
+                </tr>
+                <tr>
+                  <td>date_fin</td>
+                  <td>Obligatoire, format ISO 8601.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="docs-subsection" id="http">
+          <h3>2.5 Codes de statut HTTP attendus</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Signification</th>
+                  <th>Cas d'utilisation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="http-code success"> 200 </span>
+                  </td>
+                  <td>OK</td>
+                  <td>Lecture ou modification réussie.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code success"> 201 </span>
+                  </td>
+                  <td>Created</td>
+                  <td>Création d'une ressource.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code success"> 204 </span>
+                  </td>
+                  <td>No Content</td>
+                  <td>Suppression réussie sans corps de réponse.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code error"> 400 </span>
+                  </td>
+                  <td>Bad Request</td>
+                  <td>Données invalides ou requête mal formée.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code error"> 401 </span>
+                  </td>
+                  <td>Unauthorized</td>
+                  <td>Authentification absente ou invalide.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code error"> 403 </span>
+                  </td>
+                  <td>Forbidden</td>
+                  <td>Utilisateur authentifié mais non autorisé.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code error"> 404 </span>
+                  </td>
+                  <td>Not Found</td>
+                  <td>Ressource inexistante.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code error"> 409 </span>
+                  </td>
+                  <td>Conflict</td>
+                  <td>Règle métier non respectée.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="http-code error"> 500 </span>
+                  </td>
+                  <td>Internal Server Error</td>
+                  <td>Erreur interne du serveur.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
