@@ -49,7 +49,15 @@ export class AuthService {
     }
 
     updateMe(user: User): Observable<User> {
-        return this.http.put<User>(`${this.apiUrl}/me`, user);
+        return this.http.put<AuthResponse>(`${this.apiUrl}/me`, user).pipe(
+            tap(response => this.saveToken(response)),
+
+            switchMap(() => this.getMe()),
+
+            tap(updatedUser => {
+                this.currentUser.set(updatedUser);
+            })
+        );
     }
 
     deleteMe() : Observable<void> {

@@ -19,8 +19,8 @@ export class Map implements AfterViewInit {
   private router = inject(Router);
 
   private parkingIcon = L.icon({
-    iconUrl: 'media/marker-icon.png',
-    shadowUrl: 'media/marker-shadow.png',
+    iconUrl: 'marker-icon.png',
+    shadowUrl: 'marker-shadow.png',
 
     iconSize: [20, 32],       // Hauteur des icones
     iconAnchor: [10, 32],     // Pointe des markers

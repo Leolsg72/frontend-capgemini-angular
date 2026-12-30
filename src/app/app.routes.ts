@@ -12,9 +12,17 @@ import { guestGuard } from './guards/guest-guard';
 import { Map } from './component/map/map';
 import { ReservationFormComponent } from './component/reservation/reservation-form/reservation-form.component';
 import { ReservationListComponent } from './component/reservation/reservation-list/reservation-list.component';
+import { Profile } from './component/auth/profile/profile';
+import { RegisterForm } from './component/auth/register-form/register-form';
+import { HomePage } from './component/home-page/home-page';
+import { Docs } from './component/docs/docs';
 
 export const routes: Routes = [
 
+    {
+        path: '',
+        component: HomePage
+    },
 
     //-------------------------------------- Bike Parking Lot ------------------------------------
     // Creation Form Bike parking lot
@@ -67,12 +75,11 @@ export const routes: Routes = [
     },
 
     {
-        path: 'map',
+        path: 'profile',
         canActivate: [authenticatedGuard],
-        component: Map
+        component: Profile
     },
 
-    /*
     {
         path: 'register',
         canActivate: [guestGuard],
@@ -80,11 +87,10 @@ export const routes: Routes = [
     },
 
     {
-        path: 'profil',
+        path: 'map',
         canActivate: [authenticatedGuard],
-        component: Profil
+        component: Map
     },
-    */
 
     //------------------------------------------ Reservation ---------------------------------------------
    // Creation Form Reservation
@@ -131,6 +137,12 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         component: ReservationListComponent,
         data: { scope: 'parking' }
+    },
+
+    {
+        path: 'docs',
+        canActivate: [adminGuard],
+        component: Docs
     }
 
 ];
