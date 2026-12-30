@@ -1,14 +1,11 @@
 
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {
-  FormBuilder,
-  ReactiveFormsModule,
-  Validators
-} from '@angular/forms';
+import { FormBuilder,ReactiveFormsModule,Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
+import { PasswordHashService } from '../../../services/password-hash.service';
 import { User } from '../../../models/user';
 import { Reservation } from '../../../models/reservation';
 
@@ -25,16 +22,17 @@ import { Reservation } from '../../../models/reservation';
 })
 export class RegisterForm {
 
-  private readonly fb = inject(FormBuilder);
-  private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private passwordHashService = inject(PasswordHashService);
+  private router = inject(Router);
 
   errorMessage = signal('');
   isLoading = signal(false);
 
-  private readonly namePattern = /^\p{L}+(?:['’\-\s]\p{L}+)*$/u;
-  private readonly usernamePattern = /^[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*$/;
-  private readonly passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=/\\[\]~`]).+$/;
+  private namePattern = /^\p{L}+(?:['’\-\s]\p{L}+)*$/u;
+  private usernamePattern = /^[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*$/;
+  private passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>_\-+=/\\[\]~`]).+$/;
 
   registerForm = this.fb.nonNullable.group({
 
@@ -118,7 +116,7 @@ export class RegisterForm {
       lastName: values.lastName.trim(),
       email: values.email.trim(),
       username: values.username.trim(),
-      password: values.password,
+      password: this.passwordHashService.hashPassword(values.password),
       role: 'ROLE_USER',
       reservations: values.reservations
     };

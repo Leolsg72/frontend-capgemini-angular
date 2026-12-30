@@ -5,6 +5,7 @@ import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
+import { PasswordHashService } from '../../../services/password-hash.service';
 import { LoginRequest } from '../../../models/login-request';
 
 @Component({
@@ -18,6 +19,7 @@ export class LoginForm {
 
     private fb = inject(FormBuilder);
     private authService = inject(AuthService);
+    private passwordHashService = inject(PasswordHashService);
     private router = inject(Router);
 
     loginForm = this.fb.nonNullable.group({
@@ -42,7 +44,12 @@ export class LoginForm {
         this.errorMessage.set('');
         this.isLoading.set(true);
 
-        const loginRequest: LoginRequest = this.loginForm.getRawValue();
+        const values = this.loginForm.getRawValue();
+
+        const loginRequest: LoginRequest = {
+            email: values.email,
+            password: this.passwordHashService.hashPassword(values.password)
+        };
 
         this.authService.login(loginRequest).subscribe({
             next: () => {
