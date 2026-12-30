@@ -10,7 +10,6 @@
                 <strong>Request failed</strong>
             </div>
 
-            <!-- CLOSE BUTTON -->
             <button
                 type="button"
                 class="app-toast__close"
@@ -31,6 +30,24 @@
             <p class="app-toast__message">
                 {{ error.message }}
             </p>
+
+            <!-- ERROR DETAILS -->
+            @if (error.details && Object.keys(error.details).length > 0) {
+
+                <div class="app-toast__details">
+
+                    <strong>Details:</strong>
+
+                    @for (detail of Object.entries(error.details); track detail[0]) {
+                        <p>
+                            <strong>{{ detail[0] }}:</strong>
+                            {{ detail[1] }}
+                        </p>
+                    }
+
+                </div>
+
+            }
 
             <span class="app-toast__meta">
                 {{ error.timestamp }}

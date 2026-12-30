@@ -11,6 +11,8 @@ export class AppToastComponent {
     // Access the global error service
     apiErrorService = inject(ApiErrorService);
 
+    Object = Object;
+
     // Close notification
     closeApiError(): void {
         this.apiErrorService.clearError();

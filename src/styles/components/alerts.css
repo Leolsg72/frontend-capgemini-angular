@@ -173,6 +173,22 @@
     line-height: 1.5;
 }
 
+/* ERROR DETAILS */
+.app-toast__details {
+    margin-top: 12px;
+    padding-left: 15px;
+}
+
+.app-toast__details > strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.app-toast__details p {
+    margin: 3px 0 3px 12px;
+    font-size: 12px;
+}
+
 /* ADDITIONAL INFORMATION */
 .app-toast__meta {
     color: #9ba1aa;
