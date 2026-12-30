@@ -4,6 +4,7 @@ import {FormBuilder,Validators,ReactiveFormsModule} from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
+import { PasswordHashService } from '../../../services/password-hash.service';
 import { User } from '../../../models/user';
 
 @Component({
@@ -15,8 +16,9 @@ import { User } from '../../../models/user';
 })
 export class Profile implements OnInit {
 
-  private readonly authService = inject(AuthService);
-  private readonly fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private passwordHashService = inject(PasswordHashService);
+  private fb = inject(FormBuilder);
   private router = inject(Router);
 
   successMessage = signal('');
@@ -120,7 +122,7 @@ export class Profile implements OnInit {
       lastName: values.lastName.trim(),
       email: values.email.trim(),
       username: values.username.trim(),
-      password: values.password?.trim() || undefined,
+      password: values.password ? this.passwordHashService.hashPassword(values.password) : undefined,
       role: user.role,
       reservations: []
     };
