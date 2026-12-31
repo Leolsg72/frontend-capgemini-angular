@@ -212,7 +212,12 @@ export class ReservationFormComponent implements OnInit {
 
             this.reservationService.update(this.reservationId, dto).subscribe({
                 next: () => {
-                    this.router.navigate(['/reservations'])
+                    if (this.isAdmin) {
+                        this.router.navigate(['/reservations'])
+                    }
+                    else {
+                        this.router.navigate(['/my-reservations'])
+                    }
                 },
                 error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);

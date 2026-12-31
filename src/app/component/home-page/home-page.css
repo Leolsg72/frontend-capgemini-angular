@@ -16,6 +16,10 @@
   overflow: hidden;
 }
 
+h1 {
+  color: white;
+}
+
 .hero-image {
   display: block;
   width: 100%;

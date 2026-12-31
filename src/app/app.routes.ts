@@ -16,9 +16,11 @@ import { Profile } from './component/auth/profile/profile';
 import { RegisterForm } from './component/auth/register-form/register-form';
 import { HomePage } from './component/home-page/home-page';
 import { Docs } from './component/docs/docs';
+import { reservationOwnerGuard } from './guards/reservation-owner.guard';
 
 export const routes: Routes = [
 
+    //------------------------------------------ Index ---------------------------------------------
     {
         path: '',
         component: HomePage
@@ -46,7 +48,7 @@ export const routes: Routes = [
         component: BikeParkingLotsListComponent
     },
 
-  //------------------------------------------ User ---------------------------------------------
+    //------------------------------------------ User ---------------------------------------------
     // List of users
     {
         path: 'user/list',
@@ -68,24 +70,29 @@ export const routes: Routes = [
         component: UserFormComponent
     },
 
+    //------------------------------------------ Auth ---------------------------------------------
+    // Login page
     {
         path: 'login',
         canActivate: [guestGuard],
         component: LoginForm
     },
 
+    // Profile page
     {
         path: 'profile',
         canActivate: [authenticatedGuard],
         component: Profile
     },
 
+    // Registration page
     {
         path: 'register',
         canActivate: [guestGuard],
         component: RegisterForm
     },
 
+    //------------------------------------------ Map ---------------------------------------------
     {
         path: 'map',
         canActivate: [authenticatedGuard],
@@ -93,7 +100,7 @@ export const routes: Routes = [
     },
 
     //------------------------------------------ Reservation ---------------------------------------------
-   // Creation Form Reservation
+    // Creation Form Reservation
     {
         path: 'reservation/new',
         canActivate: [authenticatedGuard],
@@ -103,14 +110,14 @@ export const routes: Routes = [
     // Update Form Reservation
     {
         path: 'reservation/:id/edit',
-        canActivate: [authenticatedGuard],
+        canActivate: [reservationOwnerGuard],
         component: ReservationFormComponent
     },
 
     // All reservations
     {
         path: 'reservations',
-        canActivate: [authenticatedGuard],
+        canActivate: [adminGuard],
         component:ReservationListComponent,
         data: { scope: 'all' }
     },
@@ -119,7 +126,7 @@ export const routes: Routes = [
     {
         path: 'my-reservations',
         canActivate: [authenticatedGuard],
-        component: ReservationFormComponent,
+        component: ReservationListComponent,
         data: { scope: 'mine' }
     },
 
@@ -139,10 +146,10 @@ export const routes: Routes = [
         data: { scope: 'parking' }
     },
 
+    //------------------------------------------ Documentation ---------------------------------------------
     {
         path: 'docs',
         canActivate: [adminGuard],
         component: Docs
     }
-
 ];

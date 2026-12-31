@@ -77,21 +77,19 @@
             </ng-container>
 
             <!-- DELETE BUTTON -->
-            @if (isAdmin) {
-                <ng-container matColumnDef="delete">
-                    <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <ng-container matColumnDef="delete">
+                <th mat-header-cell *matHeaderCellDef> Actions </th>
 
-                    <td mat-cell *matCellDef="let element">
-                        <button
-                            type="button"
-                            class="app-button app-button--danger"
-                            (click)="onButtonDeleteClick(element.id); $event.stopPropagation()"
-                        >
-                            Delete
-                        </button>
-                    </td>
-                </ng-container>
-            }
+                <td mat-cell *matCellDef="let element">
+                    <button
+                        type="button"
+                        class="app-button app-button--danger"
+                        (click)="onButtonDeleteClick(element.id); $event.stopPropagation()"
+                    >
+                        Delete
+                    </button>
+                </td>
+            </ng-container>
 
             <!-- ADD BUTTON ROW -->
             <ng-container matColumnDef="add">

@@ -43,7 +43,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
         'parkingName',
         'quantity',
         'startDate',
-        'endDate'
+        'endDate',
+        'delete'
     ]
 
     dataSource = new MatTableDataSource<Reservation>([]);
@@ -60,21 +61,11 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
     
     ngOnInit(): void {
 
-        // Add delete column id, admin => add delete button
-        this.displayedColumns = this.isAdmin
-            ? [...this.displayedColumns, 'delete']
-            : [...this.displayedColumns];
-
         this.scope = this.route.snapshot.data['scope'];
 
         switch(this.scope) {
             case 'all':
-                if(this.authService.isAdmin()){
-                    this.loadAllReservations();
-                } else {
-                    this.loadMyReservations();
-                }
-                
+                this.loadAllReservations();
                 break;
             
             case 'mine':
@@ -115,20 +106,23 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
     }
 
     onParkingClick(idReservation: number): void {
-        if (this.authService.isAdmin()) {
-            this.router.navigate(['/reservation', idReservation, 'edit']);
-        }
+        this.router.navigate(['/reservation', idReservation, 'edit']);
     }
     
 
     onButtonDeleteClick(idReservation: number): void {
 
+        const confirmed = window.confirm('Are you sure you want to permanently delete this reservation? This action cannot be undone.');
+
+        if (!confirmed) {
+            return;
+        }
+
         this.errorMessage.set(null);
 
-        if (this.authService.isAdmin()) {
             this.reservationService.delete(idReservation).subscribe({
                 next: () => {
-                    // REmove from the table
+                    // Remove from the table
                     this.dataSource.data = this.dataSource.data.filter(
                         reservation => reservation.id !== idReservation
                     );
@@ -137,10 +131,6 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                     this.apiErrorService.handleError(httpError);
                 }
             })
-        } else {
-            this.errorMessage.set("Administrator privileges are required to delete a reservation.");
-            return
-        }
     }
 
     onButtonCreateVlick(): void {

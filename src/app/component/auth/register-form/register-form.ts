@@ -135,6 +135,7 @@ export class RegisterForm {
       },
 
       error: (httpError: HttpErrorResponse) => {
+          this.isLoading.set(false);
           this.apiErrorService.handleError(httpError);
       }
 

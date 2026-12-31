@@ -10,7 +10,13 @@
             @if (authService.isLoggedIn()) {
 
                 <a routerLink="/map" routerLinkActive="active">Map</a>
-                <a routerLink="/reservations" routerLinkActive="active">Reservations</a>
+
+                @if (authService.isAdmin()) {
+                    <a routerLink="/reservations" routerLinkActive="active">Reservations</a>
+                }
+                @else {
+                    <a routerLink="/my-reservations" routerLinkActive="active">Reservations</a>
+                }
                 <a routerLink="/bike-parking-lot/list" routerLinkActive="active">Parkings</a>
 
                 @if (authService.isAdmin()) {
