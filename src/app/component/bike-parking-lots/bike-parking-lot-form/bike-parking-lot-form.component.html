@@ -1,92 +1,272 @@
-
 <div class="bike-parking-lot-page">
 
-  <h2 class="bike-parking-lot-page__title">
-    {{ bikeParkingLotId === null
-      ? 'Create Bike Parking Lot'
-      : 'Update Bike Parking Lot' }}
-  </h2>
+    <h2 class="bike-parking-lot-page__title">
+        {{ bikeParkingLotId === null
+            ? 'Create Parking'
+            : 'Update Parking' }}
+    </h2>
 
-  <form
-    class="app-form-card bike-parking-lot-page__form"
-    [formGroup]="bikeParkingLotForm"
-    (ngSubmit)="submit()"
-  >
-
-    <!-- NAME -->
-    <label class="app-form-label">
-      Name
-    </label>
-
-    <input
-      class="app-form-control"
-      type="text"
-      formControlName="name"
-    />
-
-    <!-- CAPACITY -->
-    <label class="app-form-label">
-      Capacity
-    </label>
-
-    <input
-      class="app-form-control"
-      type="number"
-      formControlName="capacity"
-    />
-
-    <!-- DESCRIPTION -->
-    <label class="app-form-label">
-      Description
-    </label>
-
-    <input
-      class="app-form-control"
-      type="text"
-      formControlName="description"
-    />
-
-    <!-- COORDINATES -->
-    <div
-      class="coordinate-section"
-      formGroupName="coordinate"
+    <form
+        class="app-form-card bike-parking-lot-page__form"
+        [formGroup]="bikeParkingLotForm"
+        (ngSubmit)="submit()"
     >
 
-      <h3>Coordinate</h3>
+        <!-- NAME -->
+        <div class="form-group">
 
-      <label class="app-form-label">
-        Latitude
-      </label>
+            <label class="app-form-label" for="name">
+                Name
+            </label>
 
-      <input
-        class="app-form-control"
-        type="text"
-        inputmode="decimal"
-        formControlName="latitude"
-      />
+            <input
+                id="name"
+                class="app-form-control"
+                type="text"
+                formControlName="name"
+                maxlength="100"
+                placeholder="Enter parking name"
+            />
 
-      <label class="app-form-label">
-        Longitude
-      </label>
+            @if (
+                bikeParkingLotForm.controls.name.touched &&
+                bikeParkingLotForm.controls.name.hasError('required')
+            ) {
+                <p class="form-error">
+                    Name is required.
+                </p>
+            }
 
-      <input
-        class="app-form-control"
-        type="text"
-        inputmode="decimal"
-        formControlName="longitude"
-      />
+            @if (
+                bikeParkingLotForm.controls.name.touched &&
+                bikeParkingLotForm.controls.name.hasError('maxlength')
+            ) {
+                <p class="form-error">
+                    Name cannot exceed 100 characters.
+                </p>
+            }
 
-    </div>
+            @if (
+                bikeParkingLotForm.controls.name.touched &&
+                bikeParkingLotForm.controls.name.hasError('pattern')
+            ) {
+                <p class="form-error">
+                    Name cannot contain only spaces.
+                </p>
+            }
 
-    <!-- SUBMIT -->
-    <button
-      class="app-button bike-parking-lot-page__submit"
-      type="submit"
-      [disabled]="bikeParkingLotForm.invalid"
-    >
-      Save
-    </button>
+        </div>
 
-  </form>
+        <!-- CAPACITY -->
+        <div class="form-group">
+
+            <label class="app-form-label" for="capacity">
+                Capacity
+            </label>
+
+            <input
+                id="capacity"
+                class="app-form-control"
+                type="number"
+                min="0"
+                step="1"
+                formControlName="capacity"
+                placeholder="Enter capacity"
+            />
+
+            @if (
+                bikeParkingLotForm.controls.capacity.touched &&
+                bikeParkingLotForm.controls.capacity.hasError('required')
+            ) {
+                <p class="form-error">
+                    Capacity is required.
+                </p>
+            }
+
+            @if (
+                bikeParkingLotForm.controls.capacity.touched &&
+                bikeParkingLotForm.controls.capacity.hasError('min')
+            ) {
+                <p class="form-error">
+                    Capacity must be greater than or equal to 0.
+                </p>
+            }
+
+            @if (
+                bikeParkingLotForm.controls.capacity.touched &&
+                bikeParkingLotForm.controls.capacity.hasError('pattern')
+            ) {
+                <p class="form-error">
+                    Capacity must be a whole number.
+                </p>
+            }
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="form-group">
+
+            <label class="app-form-label" for="description">
+                Description (optional)
+            </label>
+
+            <textarea
+                id="description"
+                class="app-form-control bike-parking-lot-description"
+                formControlName="description"
+                maxlength="200"
+                rows="2"
+                placeholder="Enter a description (optional)"
+            ></textarea>
+
+            <div class="description-counter">
+                {{ bikeParkingLotForm.controls.description.value.length }}/200
+            </div>
+
+            @if (
+                bikeParkingLotForm.controls.description.touched &&
+                bikeParkingLotForm.controls.description.hasError('maxlength')
+            ) {
+                <p class="form-error">
+                    Description cannot exceed 200 characters.
+                </p>
+            }
+
+        </div>
+
+        <!-- COORDINATES -->
+        <div
+            class="coordinate-section"
+            formGroupName="coordinate"
+        >
+
+            <h3>Coordinates</h3>
+
+            <div class="coordinate-fields">
+
+                <!-- LATITUDE -->
+                <div class="form-group">
+
+                    <label class="app-form-label" for="latitude">
+                        Latitude
+                    </label>
+
+                    <input
+                        id="latitude"
+                        class="app-form-control"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="-90"
+                        max="90"
+                        formControlName="latitude"
+                        placeholder="-90 to 90"
+                    />
+
+                    @if (
+                        bikeParkingLotForm.controls.coordinate.controls.latitude.touched &&
+                        bikeParkingLotForm.controls.coordinate.controls.latitude.invalid
+                    ) {
+
+                        @if (
+                            bikeParkingLotForm.controls.coordinate.controls.latitude.hasError('required')
+                        ) {
+                            <p class="form-error">
+                                Latitude is required.
+                            </p>
+                        }
+
+                        @if (
+                            bikeParkingLotForm.controls.coordinate.controls.latitude.hasError('pattern')
+                        ) {
+                            <p class="form-error">
+                                Latitude must be a valid number.
+                            </p>
+                        }
+
+                        @if (
+                            bikeParkingLotForm.controls.coordinate.controls.latitude.hasError('min') ||
+                            bikeParkingLotForm.controls.coordinate.controls.latitude.hasError('max')
+                        ) {
+                            <p class="form-error">
+                                Latitude must be between -90 and 90.
+                            </p>
+                        }
+
+                    }
+
+                </div>
+
+                <!-- LONGITUDE -->
+                <div class="form-group">
+
+                    <label class="app-form-label" for="longitude">
+                        Longitude
+                    </label>
+
+                    <input
+                        id="longitude"
+                        class="app-form-control"
+                        type="number"
+                        inputmode="decimal"
+                        step="any"
+                        min="-180"
+                        max="180"
+                        formControlName="longitude"
+                        placeholder="-180 to 180"
+                    />
+
+                    @if (
+                        bikeParkingLotForm.controls.coordinate.controls.longitude.touched &&
+                        bikeParkingLotForm.controls.coordinate.controls.longitude.invalid
+                    ) {
+
+                        @if (
+                            bikeParkingLotForm.controls.coordinate.controls.longitude.hasError('required')
+                        ) {
+                            <p class="form-error">
+                                Longitude is required.
+                            </p>
+                        }
+
+                        @if (
+                            bikeParkingLotForm.controls.coordinate.controls.longitude.hasError('pattern')
+                        ) {
+                            <p class="form-error">
+                                Longitude must be a valid number.
+                            </p>
+                        }
+
+                        @if (
+                            bikeParkingLotForm.controls.coordinate.controls.longitude.hasError('min') ||
+                            bikeParkingLotForm.controls.coordinate.controls.longitude.hasError('max')
+                        ) {
+                            <p class="form-error">
+                                Longitude must be between -180 and 180.
+                            </p>
+                        }
+
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="form-actions">
+
+            <button
+                class="app-button bike-parking-lot-page__submit"
+                type="submit"
+                [disabled]="bikeParkingLotForm.invalid || isSaving"
+            >
+                {{ isSaving ? 'Saving...' : 'Save' }}
+            </button>
+
+        </div>
+
+    </form>
 
 </div>
