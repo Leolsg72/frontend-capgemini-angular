@@ -54,12 +54,21 @@ export class UserList implements OnInit, AfterViewInit {
     }
 
     onUserClick(userId: number): void {
+
         if (this.authService.isAdmin()) {
             this.router.navigate(['/user', userId, 'edit']);
         }
     }
 
     onButtonDeleteClick(userId: number): void {
+
+        const confirmed = window.confirm(
+            'Are you sure you want to permanently delete this user? This action cannot be undone.'
+        );
+
+        if (!confirmed) {
+            return;
+        }
 
         this.errorMessage.set(null);
 

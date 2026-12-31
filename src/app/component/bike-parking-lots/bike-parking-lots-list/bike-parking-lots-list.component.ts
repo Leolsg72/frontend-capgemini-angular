@@ -66,6 +66,14 @@ export class BikeParkingLotsListComponent implements OnInit, AfterViewInit {
 
     onButtonDeleteClick(idParking: number): void {
 
+        const confirmed = window.confirm(
+            'Are you sure you want to permanently delete this parking? This action cannot be undone.'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
         this.errorMessage.set(null);
 
         if (this.authService.isAdmin()) {

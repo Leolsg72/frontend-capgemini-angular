@@ -116,7 +116,7 @@ export const routes: Routes = [
 
     // All reservations
     {
-        path: 'reservations',
+        path: 'reservation/list',
         canActivate: [adminGuard],
         component:ReservationListComponent,
         data: { scope: 'all' }

@@ -1,61 +1,222 @@
-
-/* PAGE */
 :host {
   display: block;
   width: 100%;
 }
 
-/* PAGE TITLE */
-.user-page__title {
-  text-align: center;
-  font-size: 30px;
-  font-weight: 700;
-  color: #263b50;
-  margin: 40px 0 30px;
-  letter-spacing: 0.5px;
-}
+.user-page {
+  width: 100%;
+  min-height: calc(100vh - 70px);
+  padding: 35px 0 15px;
+  box-sizing: border-box;
 
-/* FORM LAYOUT */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
 .user-page__form {
   width: 85%;
-  max-width: 650px;
-  margin: 0 auto 40px;
+  max-width: 580px;
+  margin: 0 auto;
+
+  box-sizing: border-box;
+  padding: 20px 30px;
+
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-/* SUBMIT BUTTON */
-.user-page__submit {
-  margin-top: 20px;
+.user-page__title {
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: #263b50;
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 20px;
+}
+
+/* FORM GROUPS */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.app-form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #455468;
+  margin-top: 3px;
+}
+
+/* INPUTS AND SELECT */
+
+.app-form-control {
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 8px 12px;
+
+  font-size: 13px;
+  color: #263b50;
+  background-color: #f8fafc;
+
+  border: 1px solid #dce2e8;
+  border-radius: 7px;
+
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.app-form-control:focus {
+  border-color: #263b50;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(38, 59, 80, 0.10);
+}
+
+.app-form-control::placeholder {
+  color: #9aa6b2;
+}
+
+select.app-form-control {
+  cursor: pointer;
+}
+
+/* READ ONLY EMAIL */
+
+.app-form-control[readonly] {
+  background-color: #eef2f6;
+  color: #64748b;
+  cursor: default;
+}
+
+.app-form-control[readonly]:focus {
+  border-color: #dce2e8;
+  box-shadow: none;
+}
+
+/* VALIDATION ERRORS */
+
+.validation-error {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  color: #b91c1c;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* GENERAL ERROR */
+
+.error-message {
+  margin-bottom: 6px;
+  padding: 8px 12px;
+
+  color: #b91c1c;
+  background-color: #fef2f2;
+
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+
+  font-size: 12px;
+}
+
+/* BUTTON */
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.app-button {
+  padding: 10px 22px;
+
+  color: white;
+  background-color: #263b50;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  border: none;
+  border-radius: 7px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.app-button:hover:not(:disabled) {
+  background-color: #3b5875;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(38, 59, 80, 0.20);
+}
+
+.app-button:disabled {
+  background-color: #aab5c0;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+  box-shadow: none;
 }
 
 /* RESPONSIVE */
+
 @media (max-width: 768px) {
-  .user-page__title {
-    font-size: 25px;
-    margin-top: 25px;
+  .user-page {
+    padding-top: 25px;
   }
 
   .user-page__form {
     width: 90%;
-    padding: 22px;
-    box-sizing: border-box;
+    padding: 18px 20px;
   }
 }
 
+/* SHORT SCREENS */
 
-/* SELECT ROLE */
-.role-select {
-    width: 100%;
-    height: 52px;
-    padding: 0 16px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background-color: white;
-    color: #263b50;
-    font-size: 14px;
-    cursor: pointer;
+@media (max-height: 800px) {
+  .user-page {
+    padding-top: 15px;
+  }
+
+  .user-page__form {
+    padding: 14px 25px;
+    gap: 3px;
+  }
+
+  .form-group {
+    gap: 2px;
+  }
+
+  .app-form-label {
+    margin-top: 2px;
+  }
+
+  .app-form-control {
+    padding: 7px 10px;
+  }
+
+  .form-actions {
+    margin-top: 8px;
+  }
 }
 
-.role-select:focus {
-    outline: none;
-    border: 2px solid #1976d2;
+@media (max-width: 480px) {
+  .user-page__form {
+    width: 94%;
+    padding: 15px;
+  }
+
+  .app-form-control {
+    font-size: 12px;
+  }
 }

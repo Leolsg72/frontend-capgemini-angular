@@ -180,7 +180,12 @@ export class ReservationFormComponent implements OnInit {
 
             this.reservationService.create(dto).subscribe({
                 next: () => {
-                    this.router.navigate(['/reservations'])
+                    if (this.isAdmin) {
+                        this.router.navigate(['/reservation/list'])
+                    }
+                    else {
+                        this.router.navigate(['/my-reservations'])
+                    }
                 },
                 error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);
@@ -213,7 +218,7 @@ export class ReservationFormComponent implements OnInit {
             this.reservationService.update(this.reservationId, dto).subscribe({
                 next: () => {
                     if (this.isAdmin) {
-                        this.router.navigate(['/reservations'])
+                        this.router.navigate(['/reservation/list'])
                     }
                     else {
                         this.router.navigate(['/my-reservations'])
@@ -233,6 +238,7 @@ export class ReservationFormComponent implements OnInit {
             this.reservationForm.patchValue({
                 parkingId: this.parkingId
             });
+            this.reservationForm.get('parkingId')?.disable();
         }
 
         // Retrieve users depending on role
@@ -262,6 +268,8 @@ export class ReservationFormComponent implements OnInit {
                         userId: user.id,
                         // si le parametre existe mettre a jour le form pour le parking
                     });
+                    this.reservationForm.get('userId')?.disable();
+                    
                 },
                 error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);
