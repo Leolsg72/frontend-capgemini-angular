@@ -1,6 +1,14 @@
-import {AfterViewInit, Component, ViewChild,inject, OnInit, signal} from '@angular/core';
-import {MatPaginator, MatPaginatorModule} from '@angular/material/paginator';
-import {MatTableDataSource, MatTableModule} from '@angular/material/table';
+import {
+    AfterViewInit,
+    Component,
+    ViewChild,
+    inject,
+    OnInit,
+    signal
+} from '@angular/core';
+
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -8,24 +16,27 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { ReservationService } from '../../../services/reservation.service';
 import { Reservation } from '../../../models/reservation';
-
 import { AuthService } from '../../../services/auth.service';
-
 import { UserService } from '../../../services/user.service';
-
 import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
-
 import { ApiErrorService } from '../../../services/api-error.service';
 import { ApiError } from '../../../models/api-error';
+
+type ReservationStatus = 'Closed' | 'OnGoing' | 'Programmed';
 
 @Component({
     selector: 'reservations-list',
     standalone: true,
     styleUrl: './reservation-list.component.css',
     templateUrl: './reservation-list.component.html',
-    imports: [MatTableModule, MatPaginatorModule, DatePipe]
+    imports: [
+        MatTableModule,
+        MatPaginatorModule,
+        DatePipe
+    ]
 })
 export class ReservationListComponent implements OnInit, AfterViewInit {
+
     private reservationService = inject(ReservationService);
     private authService = inject(AuthService);
     private userService = inject(UserService);
@@ -34,8 +45,8 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
 
-    // Api error message 
     apiError = signal<ApiError | null>(null);
+    errorMessage = signal<string | null>(null);
 
     displayedColumns: string[] = [
         'id',
@@ -43,113 +54,224 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
         'parkingName',
         'quantity',
         'startDate',
-        'endDate'
-    ]
+        'endDate',
+        'status',
+        'delete'
+    ];
 
     dataSource = new MatTableDataSource<Reservation>([]);
-    
+
     @ViewChild(MatPaginator) paginator!: MatPaginator;
 
     scope: string = '';
     userId: number = 0;
     parkingId: number = 0;
 
-    errorMessage = signal<string | null>(null);
-
     isAdmin: boolean = this.authService.isAdmin();
-    
+
+    // All statuses are selected by default
+    selectedStatuses = signal<ReservationStatus[]>([
+        'Programmed',
+        'OnGoing',
+        'Closed'
+    ]);
+
+    // Text entered in the search field
+    searchText = signal<string>('');
+
     ngOnInit(): void {
 
-        // Add delete column id, admin => add delete button
-        this.displayedColumns = this.isAdmin
-            ? [...this.displayedColumns, 'delete']
-            : [...this.displayedColumns];
+        // Configure the combined status and text filter
+        this.dataSource.filterPredicate = (
+            reservation: Reservation,
+            filter: string
+        ): boolean => {
+
+            const filterData = JSON.parse(filter) as {
+                statuses: ReservationStatus[];
+                search: string;
+            };
+
+            const statusMatches =
+                filterData.statuses.includes(
+                    this.getReservationStatus(reservation)
+                );
+
+            const search = filterData.search.toLowerCase().trim();
+
+            const email = (reservation.userEmail ?? '').toLowerCase();
+            const parkingName = (reservation.parkingName ?? '').toLowerCase();
+
+            const textMatches =
+                search.length === 0 ||
+                email.includes(search) ||
+                parkingName.includes(search);
+
+            return statusMatches && textMatches;
+        };
+
+        this.applyFilters();
 
         this.scope = this.route.snapshot.data['scope'];
 
-        switch(this.scope) {
+        switch (this.scope) {
+
             case 'all':
-                if(this.authService.isAdmin()){
-                    this.loadAllReservations();
-                } else {
-                    this.loadMyReservations();
-                }
-                
+                this.loadAllReservations();
                 break;
-            
+
             case 'mine':
                 this.loadMyReservations();
                 break;
 
-            case 'user':
-                // Looks for id in the url
+            case 'user': {
                 const id = this.route.snapshot.paramMap.get('userId');
 
                 if (id !== null) {
                     this.userId = Number(id);
                     this.loadUserReservations(this.userId);
-                    
                 } else {
-                    console.error('Missing user id in the url to retrieve reservations.')
+                    console.error(
+                        'Missing user id in the url to retrieve reservations.'
+                    );
                 }
                 break;
-                
-            
-            case 'parking':
-                // Looks for id in the url
+            }
+
+            case 'parking': {
                 const parkingId = this.route.snapshot.paramMap.get('parkingId');
 
                 if (parkingId !== null) {
                     this.parkingId = Number(parkingId);
                     this.loadParkingReservations(this.parkingId);
-                    
                 } else {
-                    console.error('Missing parking id in the url to retrieve reservations.')
+                    console.error(
+                        'Missing parking id in the url to retrieve reservations.'
+                    );
                 }
                 break;
+            }
         }
     }
 
-    ngAfterViewInit() {
+    ngAfterViewInit(): void {
         this.dataSource.paginator = this.paginator;
     }
 
-    onParkingClick(idReservation: number): void {
-        if (this.authService.isAdmin()) {
-            this.router.navigate(['/reservation', idReservation, 'edit']);
+    // Determine the reservation status from its dates
+    getReservationStatus(reservation: Reservation): ReservationStatus {
+
+        const now = Date.now();
+        const start = new Date(reservation.startDate).getTime();
+        const end = new Date(reservation.endDate).getTime();
+
+        if (!Number.isFinite(start) || !Number.isFinite(end)) {
+            return 'Closed';
+        }
+
+        if (now < start) {
+            return 'Programmed';
+        }
+
+        if (now >= end) {
+            return 'Closed';
+        }
+
+        return 'OnGoing';
+    }
+
+    // Check whether a reservation can be deleted
+    isReservationNotDeletable(reservation: Reservation): boolean {
+        const status = this.getReservationStatus(reservation);
+
+        return status === 'OnGoing' || status === 'Closed';
+    }
+
+    // Update selected statuses
+    toggleStatus(status: ReservationStatus, checked: boolean): void {
+
+        this.selectedStatuses.update(current => {
+
+            if (checked) {
+                return current.includes(status)
+                    ? current
+                    : [...current, status];
+            }
+
+            return current.filter(s => s !== status);
+        });
+
+        this.applyFilters();
+    }
+
+    // Update the text search
+    onSearchChange(value: string): void {
+        this.searchText.set(value);
+        this.applyFilters();
+    }
+
+    // Apply status and text filters together
+    private applyFilters(): void {
+
+        const filterData = {
+            statuses: this.selectedStatuses(),
+            search: this.searchText()
+        };
+
+        this.dataSource.filter = JSON.stringify(filterData);
+
+        // Return to the first page after filtering
+        if (this.paginator) {
+            this.paginator.firstPage();
         }
     }
-    
 
+    onParkingClick(idReservation: number): void {
+        this.router.navigate(['/reservation', idReservation, 'edit']);
+    }
+
+    // Delete a reservation only if it is programmed
     onButtonDeleteClick(idReservation: number): void {
+
+        const reservation = this.dataSource.data.find(
+            r => r.id === idReservation
+        );
+
+        if (!reservation || this.isReservationNotDeletable(reservation)) {
+            return;
+        }
+
+        const confirmed = window.confirm(
+            'Are you sure you want to permanently delete this reservation? This action cannot be undone.'
+        );
+
+        if (!confirmed) {
+            return;
+        }
 
         this.errorMessage.set(null);
 
-        if (this.authService.isAdmin()) {
-            this.reservationService.delete(idReservation).subscribe({
-                next: () => {
-                    // REmove from the table
-                    this.dataSource.data = this.dataSource.data.filter(
-                        reservation => reservation.id !== idReservation
-                    );
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-            })
-        } else {
-            this.errorMessage.set("Administrator privileges are required to delete a reservation.");
-            return
-        }
+        this.reservationService.delete(idReservation).subscribe({
+            next: () => {
+                this.dataSource.data = this.dataSource.data.filter(
+                    r => r.id !== idReservation
+                );
+            },
+            error: (httpError: HttpErrorResponse) => {
+                this.apiErrorService.handleError(httpError);
+            }
+        });
     }
 
     onButtonCreateVlick(): void {
         this.router.navigate(['/reservation/new']);
     }
 
-    // Retrieve All the reservation for an admin user
+    // Retrieve all reservations for an admin user
     private loadAllReservations(): void {
+
         if (this.authService.isAdmin()) {
+
             this.reservationService.getAll().subscribe({
                 next: (page) => {
                     this.dataSource.data = page.content;
@@ -157,15 +279,18 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                 error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);
                 }
-            })
-        } else {
-            console.error('You need Admin permisons to load all reservations');
-        }
+            });
 
+        } else {
+            console.error(
+                'You need Admin permissions to load all reservations'
+            );
+        }
     }
 
-    // Retrieve connected user reservations
+    // Retrieve connected user's reservations
     private loadMyReservations(): void {
+
         this.authService.getMe().subscribe({
             next: (meUser) => {
                 this.dataSource.data = meUser.reservations;
@@ -173,13 +298,14 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
             error: (httpError: HttpErrorResponse) => {
                 this.apiErrorService.handleError(httpError);
             }
-        })
-
+        });
     }
 
-    // Retrieve a specific user reservations
+    // Retrieve a specific user's reservations
     private loadUserReservations(userId: number): void {
+
         if (this.authService.isAdmin()) {
+
             this.userService.getById(userId).subscribe({
                 next: (user) => {
                     this.dataSource.data = user.reservations;
@@ -187,16 +313,20 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                 error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);
                 }
-            })
-        } else {
-            console.error('You need Admin permisons to load a specific user reservations');
-        }
+            });
 
+        } else {
+            console.error(
+                'You need Admin permissions to load a specific users reservations'
+            );
+        }
     }
 
-    // Retrieve a specific parking lot reservations
+    // Retrieve reservations for a specific parking lot
     private loadParkingReservations(parkingId: number): void {
+
         if (this.authService.isAdmin()) {
+
             this.bikeParkingLotService.getById(parkingId).subscribe({
                 next: (bikeParkingLot) => {
                     this.dataSource.data = bikeParkingLot.reservations;
@@ -204,13 +334,15 @@ export class ReservationListComponent implements OnInit, AfterViewInit {
                 error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);
                 }
-            })
-        } else {
-            console.error('You need Admin permisons to load a specific bike parking lot reservations');
-        }
+            });
 
+        } else {
+            console.error(
+                'You need Admin permissions to load a specific bike parking lot reservations'
+            );
+        }
     }
-    
+
     closeApiError(): void {
         this.apiError.set(null);
     }

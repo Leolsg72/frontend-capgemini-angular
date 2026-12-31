@@ -156,6 +156,7 @@ export class Profile implements OnInit {
       },
 
       error: (httpError: HttpErrorResponse) => {
+          this.isLoading.set(false);
           this.apiErrorService.handleError(httpError);
       }
 
@@ -189,6 +190,8 @@ export class Profile implements OnInit {
       },
 
       error: (httpError: HttpErrorResponse) => {
+          this.isLoading.set(false);
+          this.isDeleting.set(false);
           this.apiErrorService.handleError(httpError);
       }
     });

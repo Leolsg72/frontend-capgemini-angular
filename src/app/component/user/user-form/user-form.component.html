@@ -1,7 +1,5 @@
-
 <div class="user-page">
 
-  <!-- PAGE TITLE -->
   <h2 class="user-page__title">
     {{ userId === null ? 'Create User' : 'Update User' }}
   </h2>
@@ -12,80 +10,229 @@
     (ngSubmit)="submit()"
   >
 
-    <!-- FIRSTNAME -->
-    <label class="app-form-label" for="firstName">
-      Firstname
-    </label>
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+      </div>
+    }
 
-    <input
-      id="firstName"
-      class="app-form-control"
-      type="text"
-      formControlName="firstName"
-    />
+    <!-- FIRST NAME -->
+    <div class="form-group">
+      <label class="app-form-label" for="firstName">
+        First Name
+      </label>
 
-    <!-- LASTNAME -->
-    <label class="app-form-label" for="lastName">
-      Lastname
-    </label>
+      <input
+        id="firstName"
+        class="app-form-control"
+        type="text"
+        formControlName="firstName"
+        autocomplete="given-name"
+      />
 
-    <input
-      id="lastName"
-      class="app-form-control"
-      type="text"
-      formControlName="lastName"
-    />
+      @if (userForm.controls.firstName.touched &&
+           userForm.controls.firstName.errors) {
+        <div class="validation-error">
+
+          @if (userForm.controls.firstName.errors['required']) {
+            <span>First name is required.</span>
+          }
+
+          @if (userForm.controls.firstName.errors['maxlength']) {
+            <span>Maximum 100 characters.</span>
+          }
+
+          @if (userForm.controls.firstName.errors['pattern']) {
+            <span>Only letters, accents, spaces, hyphens and apostrophes are allowed.</span>
+          }
+
+        </div>
+      }
+    </div>
+
+    <!-- LAST NAME -->
+    <div class="form-group">
+      <label class="app-form-label" for="lastName">
+        Last Name
+      </label>
+
+      <input
+        id="lastName"
+        class="app-form-control"
+        type="text"
+        formControlName="lastName"
+        autocomplete="family-name"
+      />
+
+      @if (userForm.controls.lastName.touched &&
+           userForm.controls.lastName.errors) {
+        <div class="validation-error">
+
+          @if (userForm.controls.lastName.errors['required']) {
+            <span>Last name is required.</span>
+          }
+
+          @if (userForm.controls.lastName.errors['maxlength']) {
+            <span>Maximum 100 characters.</span>
+          }
+
+          @if (userForm.controls.lastName.errors['pattern']) {
+            <span>Only letters, accents, spaces, hyphens and apostrophes are allowed.</span>
+          }
+
+        </div>
+      }
+    </div>
 
     <!-- EMAIL -->
-    <label class="app-form-label" for="email">
-      Email
-    </label>
+    <div class="form-group">
+      <label class="app-form-label" for="email">
+        Email
+      </label>
 
-    <input
-      id="email"
-      class="app-form-control"
-      type="email"
-      formControlName="email"
-    />
+      <input
+        id="email"
+        class="app-form-control"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [readonly]="userId !== null"
+      />
+
+      @if (userForm.controls.email.touched &&
+           userForm.controls.email.errors) {
+        <div class="validation-error">
+
+          @if (userForm.controls.email.errors['required']) {
+            <span>Email is required.</span>
+          }
+
+          @if (userForm.controls.email.errors['email']) {
+            <span>Enter a valid email address.</span>
+          }
+
+          @if (userForm.controls.email.errors['maxlength']) {
+            <span>Maximum 100 characters.</span>
+          }
+
+        </div>
+      }
+    </div>
 
     <!-- USERNAME -->
-    <label class="app-form-label" for="username">
-      Username
-    </label>
+    <div class="form-group">
+      <label class="app-form-label" for="username">
+        Username
+      </label>
 
-    <input
-      id="username"
-      class="app-form-control"
-      type="text"
-      formControlName="username"
-    />
+      <input
+        id="username"
+        class="app-form-control"
+        type="text"
+        formControlName="username"
+        autocomplete="username"
+      />
+
+      @if (userForm.controls.username.touched &&
+           userForm.controls.username.errors) {
+        <div class="validation-error">
+
+          @if (userForm.controls.username.errors['required']) {
+            <span>Username is required.</span>
+          }
+
+          @if (userForm.controls.username.errors['minlength']) {
+            <span>Minimum 8 characters.</span>
+          }
+
+          @if (userForm.controls.username.errors['maxlength']) {
+            <span>Maximum 100 characters.</span>
+          }
+
+          @if (userForm.controls.username.errors['pattern']) {
+            <span>Only letters, numbers, dots, underscores and hyphens are allowed.</span>
+          }
+
+        </div>
+      }
+    </div>
 
     <!-- ROLE -->
-    <select formControlName="role" class="role-select">
-      <option value="ROLE_USER">Utilisateur</option>
-      <option value="ROLE_ADMIN">Administrateur</option>
-    </select>
+    <div class="form-group">
+      <label class="app-form-label" for="role">
+        Role
+      </label>
 
-    <!-- PASSWORD -->
-    <label class="app-form-label" for="password">
-      Password
-    </label>
+      <select
+        id="role"
+        class="app-form-control"
+        formControlName="role"
+      >
+        <option [ngValue]="Role.ROLE_USER">
+          User
+        </option>
 
-    <input
-      id="password"
-      class="app-form-control"
-      type="password"
-      formControlName="password"
-    />
+        <option [ngValue]="Role.ROLE_ADMIN">
+          Administrator
+        </option>
+      </select>
+    </div>
+
+    <!-- PASSWORD: CREATION ONLY -->
+    @if (userId === null) {
+      <div class="form-group">
+        <label class="app-form-label" for="password">
+          Password
+        </label>
+
+        <input
+          id="password"
+          class="app-form-control"
+          type="password"
+          formControlName="password"
+          placeholder="Enter a password"
+          autocomplete="new-password"
+        />
+
+        @if (userForm.controls.password.touched &&
+             userForm.controls.password.errors) {
+          <div class="validation-error">
+
+            @if (userForm.controls.password.errors['required']) {
+              <span>Password is required.</span>
+            }
+
+            @if (userForm.controls.password.errors['minlength']) {
+              <span>Minimum 8 characters.</span>
+            }
+
+            @if (userForm.controls.password.errors['maxlength']) {
+              <span>Maximum 100 characters.</span>
+            }
+
+            @if (userForm.controls.password.errors['pattern']) {
+              <span>Password must contain a lowercase letter, an uppercase letter, a number and a special character.</span>
+            }
+
+          </div>
+        }
+      </div>
+    }
 
     <!-- SUBMIT -->
-    <button
-      class="app-button user-page__submit"
-      type="submit"
-      [disabled]="userForm.invalid"
-    >
-      Save
-    </button>
+    <div class="form-actions">
+      <button
+        class="app-button user-page__submit"
+        type="submit"
+        [disabled]="userForm.invalid || isLoading()"
+      >
+        @if (isLoading()) {
+          Saving...
+        } @else {
+          Save
+        }
+      </button>
+    </div>
 
   </form>
 

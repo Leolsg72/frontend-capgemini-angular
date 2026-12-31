@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit } from '@angular/core';
 import {
     FormBuilder,
     ReactiveFormsModule,
@@ -6,127 +6,199 @@ import {
 } from '@angular/forms';
 
 import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
-import { ApiErrorService } from "../../../services/api-error.service";
+import { ApiErrorService } from '../../../services/api-error.service';
 
-import { Parking } from "../../../models/parking";
-import { Reservation } from "../../../models/reservation";
+import { Parking } from '../../../models/parking';
+import { Reservation } from '../../../models/reservation';
 
-import { ActivatedRoute, Router } from "@angular/router";
-import { HttpErrorResponse } from "@angular/common/http";
+import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
     selector: 'app-bike-parking-lot-form',
-    styleUrl: './bike-parking-lot-form.component.css',
     standalone: true,
     imports: [ReactiveFormsModule],
+    styleUrl: './bike-parking-lot-form.component.css',
     templateUrl: './bike-parking-lot-form.component.html'
 })
 export class BikeParkingLotFormComponent implements OnInit {
+
     private fb = inject(FormBuilder);
     private bikeParkingLotService = inject(BikeParkingLotService);
     private apiErrorService = inject(ApiErrorService);
     private route = inject(ActivatedRoute);
-    private router = inject(Router)
+    private router = inject(Router);
 
-    //Id of the Bike parking lot to modify
-    //If null we are in creation mode
+    // ID of the bike parking lot to modify.
+    // If null, the form is in creation mode.
     bikeParkingLotId: number | null = null;
 
-    //Form
+    isSaving = false;
+
+    // Form
     bikeParkingLotForm = this.fb.nonNullable.group({
-        name: ['', Validators.required],
 
-        capacity: [1,[ Validators.required, Validators.min(1)]],
+        name: [
+            '',
+            [
+                Validators.required,
+                Validators.minLength(1),
+                Validators.maxLength(100),
+                Validators.pattern(/.*\S.*/)
+            ]
+        ],
 
-        description: ['', Validators.required],
+        capacity: [
+            0,
+            [
+                Validators.required,
+                Validators.min(0),
+                Validators.pattern(/^\d+$/)
+            ]
+        ],
+
+        description: [
+            '',
+            [
+                Validators.maxLength(200)
+            ]
+        ],
 
         coordinate: this.fb.nonNullable.group({
+
             id: this.fb.control<number | null>(null),
+
             parkingId: this.fb.control<number | null>(null),
-            latitude: ['0', [
-                Validators.required,
-                Validators.min(-90),
-                Validators.max(90)
-            ]],
-            longitude: ['0', [
-                Validators.required,
-                Validators.min(-180),
-                Validators.max(180)
-            ]]
+
+            latitude: [
+                '0',
+                [
+                    Validators.required,
+                    Validators.pattern(/^-?(?:\d+(?:\.\d+)?|\.\d+)$/),
+                    Validators.min(-90),
+                    Validators.max(90)
+                ]
+            ],
+
+            longitude: [
+                '0',
+                [
+                    Validators.required,
+                    Validators.pattern(/^-?(?:\d+(?:\.\d+)?|\.\d+)$/),
+                    Validators.min(-180),
+                    Validators.max(180)
+                ]
+            ]
+
         }),
 
         reservations: this.fb.nonNullable.control<Reservation[]>([])
-        //handle coordinate and reservations
-    })
+
+    });
 
     ngOnInit(): void {
-        // look for id in the url
+
+        // Look for the parking ID in the URL
         const id = this.route.snapshot.paramMap.get('id');
 
         if (id !== null) {
+
             this.bikeParkingLotId = Number(id);
 
-            //gether the information of the bike parking lot about to be modify
+            // Retrieve the bike parking lot to modify
             this.bikeParkingLotService.getById(this.bikeParkingLotId).subscribe({
+
                 next: (bikeParkingLot) => {
-                    //fil the form
+
+                    // Fill the form with existing data
                     this.bikeParkingLotForm.patchValue({
+
                         name: bikeParkingLot.name,
                         capacity: bikeParkingLot.capacity,
                         description: bikeParkingLot.description,
+
                         coordinate: {
                             id: bikeParkingLot.coordinate.id,
                             parkingId: bikeParkingLot.coordinate.parkingId,
-                            latitude: bikeParkingLot.coordinate.latitude,
-                            longitude: bikeParkingLot.coordinate.longitude
+                            latitude: String(bikeParkingLot.coordinate.latitude),
+                            longitude: String(bikeParkingLot.coordinate.longitude)
                         },
+
                         reservations: bikeParkingLot.reservations
+
                     });
-                }, error: (httpError: HttpErrorResponse) => {
+
+                },
+
+                error: (httpError: HttpErrorResponse) => {
                     this.apiErrorService.handleError(httpError);
                 }
+
             });
         }
     }
 
-    // Fonction called when form validated
+    // Called when the form is submitted
     submit(): void {
+
+        if (this.isSaving) {
+            return;
+        }
+
         if (this.bikeParkingLotForm.invalid) {
             this.bikeParkingLotForm.markAllAsTouched();
             return;
         }
 
-        // Retrives the value from the form
         const values = this.bikeParkingLotForm.getRawValue();
 
-        if (this.bikeParkingLotId === null) {
-            // Creation
-            const dto: Parking = {
-                id: null,
-                ...values
-            };
-
-            this.bikeParkingLotService.create(dto).subscribe({
-            next: () => {
-                this.router.navigate(['/bike-parking-lot/list']);
-            }, error: (httpError: HttpErrorResponse) => {
-                this.apiErrorService.handleError(httpError);
+        // Convert coordinate values to numbers before sending them
+        const dto: Parking = {
+            id: this.bikeParkingLotId,
+            ...values,
+            coordinate: {
+                ...values.coordinate,
+                latitude: values.coordinate.latitude,
+                longitude: values.coordinate.longitude
             }
-        });
-        } else {
-            // Update
-            const dto: Parking = {
-                id: this.bikeParkingLotId,
-                ...values
-            };
+        };
 
-            this.bikeParkingLotService.update(this.bikeParkingLotId, dto).subscribe({
+        this.isSaving = true;
+
+        if (this.bikeParkingLotId === null) {
+
+            // Creation
+            this.bikeParkingLotService.create(dto).subscribe({
+
                 next: () => {
-                    this.router.navigate(['/bike-parking-lot/list'])
-                }, error: (httpError: HttpErrorResponse) => {
+                    this.router.navigate(['/bike-parking-lot/list']);
+                },
+
+                error: (httpError: HttpErrorResponse) => {
+                    this.isSaving = false;
                     this.apiErrorService.handleError(httpError);
                 }
-            })
+
+            });
+
+        } else {
+
+            // Update
+            this.bikeParkingLotService.update(
+                this.bikeParkingLotId,
+                dto
+            ).subscribe({
+
+                next: () => {
+                    this.router.navigate(['/bike-parking-lot/list']);
+                },
+
+                error: (httpError: HttpErrorResponse) => {
+                    this.isSaving = false;
+                    this.apiErrorService.handleError(httpError);
+                }
+
+            });
         }
     }
 }

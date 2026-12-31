@@ -37,8 +37,8 @@ export class Map implements AfterViewInit {
 
     // On limite l'accès à la ville de Tours
     const bounds = L.latLngBounds(
-    [47.33, 0.65], // Limite Sud-Ouest
-    [47.43, 0.76]  // Limite Nord-Est
+    [47.175141, 0.179642], // Limite Sud-Ouest
+    [47.599677, 1.281317]  // Limite Nord-Est
     );
 
     // Position initiale de la carte au chargement sur la ville de Tours 

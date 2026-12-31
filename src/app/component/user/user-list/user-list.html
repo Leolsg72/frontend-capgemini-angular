@@ -1,4 +1,3 @@
-
 <div class="app-page-container">
 
     <!-- PAGE HEADER -->
@@ -8,9 +7,9 @@
 
     <!-- ERROR NOTIFICATION -->
     @if (errorMessage()) {
-    <p class="app-alert--error">
-      {{ errorMessage() }}
-    </p>
+        <p class="app-alert--error">
+            {{ errorMessage() }}
+        </p>
     }
 
     <!-- TABLE CONTAINER -->
@@ -21,7 +20,7 @@
             <!-- ID -->
             <ng-container matColumnDef="id">
                 <th mat-header-cell *matHeaderCellDef>
-                    Id
+                    ID
                 </th>
 
                 <td mat-cell *matCellDef="let user">
@@ -32,7 +31,7 @@
             <!-- FIRSTNAME -->
             <ng-container matColumnDef="firstName">
                 <th mat-header-cell *matHeaderCellDef>
-                    Firstname
+                    First Name
                 </th>
 
                 <td mat-cell *matCellDef="let user">
@@ -43,7 +42,7 @@
             <!-- LASTNAME -->
             <ng-container matColumnDef="lastName">
                 <th mat-header-cell *matHeaderCellDef>
-                    Lastname
+                    Last Name
                 </th>
 
                 <td mat-cell *matCellDef="let user">
@@ -73,56 +72,82 @@
                 </td>
             </ng-container>
 
-          <!-- BOOK BUTTON -->
-          <ng-container matColumnDef="book">
-            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <!-- BOOK BUTTON -->
+            <ng-container matColumnDef="book">
+                <th mat-header-cell *matHeaderCellDef>
+                    Book
+                </th>
 
-            <td mat-cell *matCellDef="let element">
-              <button
-                type="button"
-                class="app-button"
-                (click)="onButtonBookClick(element.id); $event.stopPropagation()"
-              >
-                Book a bike parking lot
-              </button>
-            </td>
-          </ng-container>
+                <td mat-cell *matCellDef="let element">
+                    <button
+                        type="button"
+                        class="app-button"
+                        (click)="
+                            onButtonBookClick(element.id);
+                            $event.stopPropagation()
+                        "
+                    >
+                        Book
+                    </button>
+                </td>
+            </ng-container>
 
-          <!-- DELETE BUTTON -->
-          @if (isAdmin) {
-          <ng-container matColumnDef="delete">
-            <th mat-header-cell *matHeaderCellDef> Actions </th>
+            <!-- DELETE BUTTON -->
+            @if (isAdmin) {
+                <ng-container matColumnDef="delete">
 
-            <td mat-cell *matCellDef="let element">
-              <button
-                type="button"
-                class="app-button app-button--danger"
-                (click)="onButtonDeleteClick(element.id); $event.stopPropagation()"
-              >
-                Delete
-              </button>
-            </td>
-          </ng-container>
-          }
+                    <th mat-header-cell *matHeaderCellDef>
+                        Delete
+                    </th>
 
-          <!-- ADD BUTTON ROW -->
-          @if (isAdmin) {
-          <ng-container matColumnDef="add">
-            <td
-              mat-footer-cell
-              *matFooterCellDef
-              [attr.colspan]="columnsToDisplay.length"
-            >
-              <button
-                type="button"
-                class="app-table-add-button"
-                (click)="onButtonCreateClick()"
-              >
-                + Add a User
-              </button>
-            </td>
-          </ng-container>
-          }
+                    <td mat-cell *matCellDef="let element">
+
+                        @if (element.id !== currentUserId) {
+
+                            <button
+                                type="button"
+                                class="app-button app-button--danger"
+                                (click)="
+                                    onButtonDeleteClick(element.id);
+                                    $event.stopPropagation()
+                                "
+                            >
+                                Delete
+                            </button>
+
+                        } @else {
+
+                            <span class="self-delete-disabled">
+                                Current user
+                            </span>
+
+                        }
+
+                    </td>
+
+                </ng-container>
+            }
+
+            <!-- ADD BUTTON ROW -->
+            @if (isAdmin) {
+                <ng-container matColumnDef="add">
+
+                    <td
+                        mat-footer-cell
+                        *matFooterCellDef
+                        [attr.colspan]="columnsToDisplay.length"
+                    >
+                        <button
+                            type="button"
+                            class="app-table-add-button"
+                            (click)="onButtonCreateClick()"
+                        >
+                            + Add a User
+                        </button>
+                    </td>
+
+                </ng-container>
+            }
 
             <!-- HEADER ROW -->
             <tr
@@ -137,10 +162,13 @@
                 (click)="onUserClick(row.id)"
             ></tr>
 
-          <!-- ADD ROW -->
-          @if (isAdmin) {
-          <tr mat-footer-row *matFooterRowDef="['add']"></tr>
-          }
+            <!-- ADD ROW -->
+            @if (isAdmin) {
+                <tr
+                    mat-footer-row
+                    *matFooterRowDef="['add']"
+                ></tr>
+            }
 
         </table>
 

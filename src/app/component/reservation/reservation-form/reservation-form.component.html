@@ -1,4 +1,3 @@
-
 <div class="reservation-page">
 
   <!-- TITLE -->
@@ -14,130 +13,222 @@
     (ngSubmit)="submit()"
   >
 
+    <!-- USER AND PARKING -->
     @if (reservationId === null) {
 
       <!-- CREATE: USER SELECTION -->
-      <label class="app-form-label" for="userId">
-        User
-      </label>
+      <div class="form-group">
+        <label class="app-form-label" for="userId">
+          User
+        </label>
 
-      <select
-        id="userId"
-        class="app-form-control"
-        formControlName="userId"
-      >
-        <option [ngValue]="null">Select a user</option>
-
-        @for (user of users(); track user.id) {
-          <option [ngValue]="user.id">
-            {{ user.firstName }} {{ user.lastName }}
-            ({{ user.username }}) ({{ user.email }})
+        <select
+          id="userId"
+          class="app-form-control"
+          formControlName="userId"
+        >
+          <option [ngValue]="null">
+            Select a user
           </option>
+
+          @for (user of users(); track user.id) {
+            <option [ngValue]="user.id">
+              {{ user.firstName }} {{ user.lastName }}
+              ({{ user.username }}) ({{ user.email }})
+            </option>
+          }
+        </select>
+
+        @if (reservationForm.controls.userId.touched &&
+             reservationForm.controls.userId.errors?.['required']) {
+          <span class="reservation-page__error">
+            Please select a user.
+          </span>
         }
-      </select>
+      </div>
 
       <!-- CREATE: PARKING SELECTION -->
-      <label class="app-form-label" for="parkingId">
-        Parking
-      </label>
+      <div class="form-group">
+        <label class="app-form-label" for="parkingId">
+          Parking
+        </label>
 
-      <select
-        id="parkingId"
-        class="app-form-control"
-        formControlName="parkingId"
-      >
-        <option [ngValue]="null">Select a parking</option>
-
-        @for (parking of parkings(); track parking.id) {
-          <option [ngValue]="parking.id">
-            {{ parking.name }}
+        <select
+          id="parkingId"
+          class="app-form-control"
+          formControlName="parkingId"
+        >
+          <option [ngValue]="null">
+            Select a parking
           </option>
+
+          @for (parking of parkings(); track parking.id) {
+            <option [ngValue]="parking.id">
+              {{ parking.name }}
+            </option>
+          }
+        </select>
+
+        @if (reservationForm.controls.parkingId.touched &&
+             reservationForm.controls.parkingId.errors?.['required']) {
+          <span class="reservation-page__error">
+            Please select a parking.
+          </span>
         }
-      </select>
+      </div>
 
     } @else {
 
       <!-- UPDATE: READ ONLY USER -->
-      <label class="app-form-label">
-        User
-      </label>
+      <div class="form-group">
+        <label class="app-form-label">
+          User
+        </label>
 
-      <p class="app-form-control reservation-page__readonly-value">
-        @if (reservationUserName() && reservationUserEmail()) {
-          {{ reservationUserName() }} ({{ reservationUserEmail() }})
-        } @else {
-          Loading...
-        }
-      </p>
+        <p class="app-form-control reservation-page__readonly-value">
+          @if (reservationUserName() && reservationUserEmail()) {
+            {{ reservationUserName() }} ({{ reservationUserEmail() }})
+          } @else {
+            Loading...
+          }
+        </p>
+      </div>
 
       <!-- UPDATE: READ ONLY PARKING -->
-      <label class="app-form-label">
-        Parking
-      </label>
+      <div class="form-group">
+        <label class="app-form-label">
+          Parking
+        </label>
 
-      <p class="app-form-control reservation-page__readonly-value">
-        {{ reservation?.parkingName ?? 'Loading...' }}
-      </p>
+        <p class="app-form-control reservation-page__readonly-value">
+          {{ reservation?.parkingName ?? 'Loading...' }}
+        </p>
+      </div>
 
     }
 
     <!-- QUANTITY -->
-    <label class="app-form-label" for="quantity">
-      Quantity
-    </label>
+    <div class="form-group">
+      <label class="app-form-label" for="quantity">
+        Quantity
+      </label>
 
-    <input
-      id="quantity"
-      class="app-form-control"
-      type="number"
-      formControlName="quantity"
-    />
+      <input
+        id="quantity"
+        class="app-form-control"
+        type="number"
+        min="1"
+        step="1"
+        formControlName="quantity"
+      />
+
+      @if (reservationForm.controls.quantity.touched &&
+           reservationForm.controls.quantity.errors) {
+        <div class="reservation-page__error">
+
+          @if (reservationForm.controls.quantity.errors['required']) {
+            <span>Quantity is required.</span>
+          }
+
+          @if (reservationForm.controls.quantity.errors['positiveInteger']) {
+            <span>Quantity must be a whole number strictly greater than 0.</span>
+          }
+
+        </div>
+      }
+    </div>
 
     <!-- START DATE -->
-    <label class="app-form-label" for="startDate">
-      Start Date and Time
-    </label>
+    <div class="form-group">
+      <label class="app-form-label" for="startDate">
+        Start Date and Time
+      </label>
 
-    <mat-form-field class="reservation-page__date-field">
       <input
-        matInput
         id="startDate"
+        class="app-form-control"
         type="datetime-local"
         step="60"
+        [min]="minDateTime"
         formControlName="startDate"
       />
-    </mat-form-field>
+
+      @if (reservationForm.controls.startDate.touched &&
+           reservationForm.controls.startDate.errors) {
+        <div class="reservation-page__error">
+
+          @if (reservationForm.controls.startDate.errors['required']) {
+            <span>Start date is required.</span>
+          }
+
+          @if (reservationForm.controls.startDate.errors['startDateNotFuture']) {
+            <span>Start date must be in the future.</span>
+          }
+
+          @if (reservationForm.controls.startDate.errors['invalidDate']) {
+            <span>Please enter a valid start date.</span>
+          }
+
+        </div>
+      }
+    </div>
 
     <!-- END DATE -->
-    <label class="app-form-label" for="endDate">
-      End Date and Time
-    </label>
+    <div class="form-group">
+      <label class="app-form-label" for="endDate">
+        End Date and Time
+      </label>
 
-    <mat-form-field class="reservation-page__date-field">
       <input
-        matInput
         id="endDate"
+        class="app-form-control"
         type="datetime-local"
         step="60"
+        [min]="reservationForm.controls.startDate.value ?? minDateTime"
         formControlName="endDate"
       />
-    </mat-form-field>
 
-    <!-- DATE VALIDATION -->
-    @if (reservationForm.hasError('dateOrder')) {
-      <p class="reservation-page__error" role="alert">
-        La date de début doit être antérieure à la date de fin.
-      </p>
-    }
+      @if (reservationForm.controls.endDate.touched &&
+           reservationForm.controls.endDate.errors?.['required']) {
+        <span class="reservation-page__error">
+          End date is required.
+        </span>
+      }
+
+      @if (reservationForm.hasError('dateOrder') &&
+           reservationForm.controls.endDate.touched) {
+        <span class="reservation-page__error">
+          End date must be strictly later than start date.
+        </span>
+      }
+
+      @if (reservationForm.hasError('invalidDate')) {
+        <span class="reservation-page__error">
+          Please enter valid dates.
+        </span>
+      }
+    </div>
+
+    @if (isReservationLocked()) {
+  <p class="reservation-page__error reservation-page__locked-message">
+    This reservation is closed or in progress. Therefore It cannot be modified. 
+  </p>
+}
 
     <!-- SUBMIT -->
-    <button
-      class="app-button reservation-page__submit"
-      type="submit"
-      [disabled]="reservationForm.invalid"
-    >
-      Save
-    </button>
+    <div class="form-actions">
+      <button
+        class="app-button reservation-page__submit"
+        type="submit"
+        [disabled]="isReservationLocked() || reservationForm.invalid || isSaving()"
+      >
+        @if (isSaving()) {
+          Saving...
+        } @else {
+          Save
+        }
+      </button>
+    </div>
 
   </form>
 

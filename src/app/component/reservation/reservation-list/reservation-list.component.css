@@ -1,0 +1,127 @@
+/* DELETE BUTTON - DISABLED */
+.app-button--danger:disabled {
+    background-color: #aab5c0;
+    color: #ffffff;
+    border: 1px solid #aab5c0;
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* SEARCH FILTER */
+.reservation-search-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.reservation-search-filter__label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #263b50;
+}
+
+.reservation-search-filter__input {
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: #263b50;
+    background: #f8fafc;
+    border: 1px solid #dce2e8;
+    border-radius: 7px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.reservation-search-filter__input:focus {
+    border-color: #263b50;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(38, 59, 80, 0.10);
+}
+
+.reservation-search-filter__input::placeholder {
+    color: #94a3b8;
+}
+
+/* STATUS FILTER */
+.reservation-status-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 15px 20px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.reservation-status-filter__title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #263b50;
+}
+
+.status-filter-option {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.status-filter-option input {
+    cursor: pointer;
+    accent-color: #263b50;
+}
+
+/* STATUS BADGES */
+.status-badge {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status--programmed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status--ongoing {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status--closed {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+
+    .reservation-search-filter {
+        padding: 12px;
+    }
+
+    .reservation-search-filter__input {
+        max-width: 100%;
+    }
+
+    .reservation-status-filter {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .reservation-status-filter__title {
+        width: 100%;
+    }
+}

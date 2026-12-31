@@ -1,0 +1,8 @@
+/* Prevent the connected administrator from deleting their own account */
+.self-delete-disabled {
+    display: inline-block;
+    color: #94a3b8;
+    font-size: 12px;
+    font-style: italic;
+    cursor: not-allowed;
+}
