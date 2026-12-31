@@ -1,362 +1,512 @@
-import { Component, inject, OnInit, signal } from "@angular/core";
-import { MatInputModule } from '@angular/material/input';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
-    FormBuilder,
-    ReactiveFormsModule,
-    Validators,
-    AbstractControl,
-    ValidationErrors,
-    ValidatorFn
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors,
+  ValidatorFn
 } from '@angular/forms';
 
-import { Reservation } from "../../../models/reservation";
-import { User } from "../../../models/user";
-import { Parking } from "../../../models/parking";
-import { ApiError } from "../../../models/api-error";
+import { Reservation } from '../../../models/reservation';
+import { User } from '../../../models/user';
+import { Parking } from '../../../models/parking';
 
+import { ActivatedRoute, Router } from '@angular/router';
+import { ReservationService } from '../../../services/reservation.service';
+import { UserService } from '../../../services/user.service';
+import { BikeParkingLotService } from '../../../services/bike-parking-lot.service';
+import { AuthService } from '../../../services/auth.service';
+import { ApiErrorService } from '../../../services/api-error.service';
 
-import { ActivatedRoute, Router } from "@angular/router";
-import { ReservationService } from "../../../services/reservation.service";
-import { UserService } from "../../../services/user.service";
-import { BikeParkingLotService } from "../../../services/bike-parking-lot.service";
-import { AuthService } from "../../../services/auth.service";
-import { ApiErrorService } from "../../../services/api-error.service";
 import { HttpErrorResponse } from '@angular/common/http';
 
-// Validation for date filed
-export const dateOrderValidator: ValidatorFn = (
-    control: AbstractControl
+/**
+ * Vérifie que la date de début est strictement dans le futur.
+ */
+export const startDateFutureValidator: ValidatorFn = (
+  control: AbstractControl
 ): ValidationErrors | null => {
 
-    const startDate = control.get('startDate')?.value as string | null;
-    const endDate = control.get('endDate')?.value as string | null;
+  const value = control.value as string | null;
 
-    // Wait for the two date to be filed
-    if (!startDate || !endDate) {
-        return null;
-    }
+  if (!value) {
+    return null;
+  }
 
-    // beg date needs to be before end date
-    return startDate < endDate
-        ? null
-        : { dateOrder: true };
+  const selectedDate = new Date(value).getTime();
+
+  if (Number.isNaN(selectedDate)) {
+    return { invalidDate: true };
+  }
+
+  return selectedDate > Date.now()
+    ? null
+    : { startDateNotFuture: true };
+};
+
+/**
+ * Vérifie que la date de fin est strictement postérieure
+ * à la date de début.
+ */
+export const dateOrderValidator: ValidatorFn = (
+  control: AbstractControl
+): ValidationErrors | null => {
+
+  const startDate = control.get('startDate')?.value as string | null;
+  const endDate = control.get('endDate')?.value as string | null;
+
+  if (!startDate || !endDate) {
+    return null;
+  }
+
+  const start = new Date(startDate).getTime();
+  const end = new Date(endDate).getTime();
+
+  if (Number.isNaN(start) || Number.isNaN(end)) {
+    return { invalidDate: true };
+  }
+
+  return end > start
+    ? null
+    : { dateOrder: true };
+};
+
+/**
+ * Vérifie que la quantité est un entier strictement positif.
+ */
+export const positiveIntegerValidator: ValidatorFn = (
+  control: AbstractControl
+): ValidationErrors | null => {
+
+  const value = control.value;
+
+  if (value === null || value === '') {
+    return null;
+  }
+
+  const numberValue = Number(value);
+
+  return Number.isInteger(numberValue) && numberValue > 0
+    ? null
+    : { positiveInteger: true };
 };
 
 @Component({
-    selector: 'app-reservation-form',
-    styleUrl: './reservation-form.component.css',
-    standalone: true,
-    imports: [
-        ReactiveFormsModule,
-        MatInputModule,
-    ],
-    templateUrl: './reservation-form.component.html'
+  selector: 'app-reservation-form',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule
+  ],
+  templateUrl: './reservation-form.component.html',
+  styleUrl: './reservation-form.component.css'
 })
 export class ReservationFormComponent implements OnInit {
-    private fb = inject(FormBuilder);
-    private reservationService = inject(ReservationService);
-    private userService = inject(UserService);
-    private authService = inject(AuthService);
-    private bikeParkingLotService = inject(BikeParkingLotService);
-    private apiErrorService = inject(ApiErrorService);
-    private route = inject(ActivatedRoute);
-    private router = inject(Router);
 
-    //Id of the reservation to modify
-    // If null we create a new reservation
-    reservationId: number | null = null;
-    parkingId: number | null = null;
-    userId: number | null = null;
+  private fb = inject(FormBuilder);
+  private reservationService = inject(ReservationService);
+  private userService = inject(UserService);
+  private authService = inject(AuthService);
+  private bikeParkingLotService = inject(BikeParkingLotService);
+  private apiErrorService = inject(ApiErrorService);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
 
-    reservation: Reservation | null = null;
+  reservationId: number | null = null;
+  parkingId: number | null = null;
+  userId: number | null = null;
 
-    reservationUserName = signal<string | null>(null);
-    reservationUserEmail = signal<string | null>(null);
+  reservation: Reservation | null = null;
 
-    reservationUser: User | null = null;
+  reservationUserName = signal<string | null>(null);
+  reservationUserEmail = signal<string | null>(null);
 
-    //List of objects for selector
-    users = signal<User[]>([]);
-    parkings = signal<Parking[]>([]);
+  users = signal<User[]>([]);
+  parkings = signal<Parking[]>([]);
 
-    connectedUserRole: string | null = localStorage.getItem('role');
-    isAdmin: boolean = this.connectedUserRole === 'ROLE_ADMIN';
+  isSaving = signal(false);
 
-    // Api error message 
-    //apiError = signal<ApiError | null>(null);
+  connectedUserRole: string | null = localStorage.getItem('role');
+  isAdmin: boolean = this.connectedUserRole === 'ROLE_ADMIN';
 
-    //Form
-    reservationForm = this.fb.nonNullable.group({
-        userId: this.fb.control<number | null>(
-            null,
-            Validators.required
-        ),
-        parkingId: this.fb.control<number | null>(
-            null,
-            Validators.required
-        ),
-        quantity: [0, [
-                Validators.required,
-                Validators.min(0),
-            ]],
-        startDate: this.fb.control<string | null>(
-            null,
-            Validators.required),
-        endDate: this.fb.control<string | null>(
-            null,
-            Validators.required),
+  isReservationLocked = signal(false);
 
-    },{
-        validators: dateOrderValidator
-    })
+  /**
+   * Valeur minimale proposée pour le calendrier de début.
+   * On arrondit à la minute suivante.
+   */
+  minDateTime = this.toLocalDateTimeInput(
+    new Date(Date.now() + 60_000)
+  );
 
-    ngOnInit(): void {
+  reservationForm = this.fb.group({
 
-        // Gether information about the user role from the local storage
-        this.isAdmin = this.authService.isAdmin();
+    userId: this.fb.control<number | null>(
+      null,
+      Validators.required
+    ),
 
-        // Looks for id in the url
-        const id = this.route.snapshot.paramMap.get('id');
-        const parkingId = this.route.snapshot.queryParamMap.get('parkingId');
-        const userId = this.route.snapshot.queryParamMap.get('userId');
+    parkingId: this.fb.control<number | null>(
+      null,
+      Validators.required
+    ),
 
-        this.parkingId = parkingId !== null ? Number(parkingId) : null;
-        this.userId = userId !== null ? Number(userId) : null;
+    quantity: this.fb.control<number | null>(
+      null,
+      [
+        Validators.required,
+        positiveIntegerValidator
+      ]
+    ),
 
+    startDate: this.fb.control<string | null>(
+      null,
+      [
+        Validators.required,
+        startDateFutureValidator
+      ]
+    ),
 
-        if (id === null) {
+    endDate: this.fb.control<string | null>(
+      null,
+      Validators.required
+    )
 
-            this.loadCreationData();
-        }else {
+  }, {
+    validators: dateOrderValidator
+  });
 
-            this.reservationId = Number(id);
+  ngOnInit(): void {
 
-            this.loadReservationData(this.reservationId);
-        }
+    this.isAdmin = this.authService.isAdmin();
+
+    const id = this.route.snapshot.paramMap.get('id');
+    const parkingId = this.route.snapshot.queryParamMap.get('parkingId');
+    const userId = this.route.snapshot.queryParamMap.get('userId');
+
+    this.parkingId = parkingId !== null ? Number(parkingId) : null;
+    this.userId = userId !== null ? Number(userId) : null;
+
+    if (id === null) {
+      this.loadCreationData();
+    } else {
+      this.reservationId = Number(id);
+      this.loadReservationData(this.reservationId);
+    }
+  }
+
+  /**
+   * Convertit une date locale en valeur utilisable
+   * par un input datetime-local.
+   */
+  private toLocalDateTimeInput(date: Date): string {
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  /**
+   * Convertit la valeur datetime-local en ISO 8601 UTC
+   * pour l'envoi au backend.
+   */
+  private toIsoDate(value: string): string {
+    return `${value}:00`;
+}
+
+  /**
+   * Convertit une date ISO reçue du backend en date locale
+   * utilisable par un input datetime-local.
+   */
+  private toLocalDate(value: string): string {
+    return this.toLocalDateTimeInput(new Date(value));
+  }
+
+  /**
+   * Fonction appelée lors de la validation du formulaire.
+   */
+  submit(): void {
+
+    if (this.isSaving()) {
+      return;
     }
 
-    //Fonction called when form validated
-    submit(): void {
-        if (this.reservationForm.invalid) {
-            this.reservationForm.markAllAsTouched();
-            return;
-        }
-
-        // Retrives the value from the form
-        const values = this.reservationForm.getRawValue();
-
-
-        if (this.reservationId === null) {
-            // Creation
-
-            // Retrieve selected user and parking
-            const selectedUser = this.users().find(
-                user => user.id === values.userId
-            );
-
-            const selectedParking = this.parkings().find(
-                parking => parking.id === values.parkingId
-            );
-
-            if (!selectedUser || !selectedParking) {
-                console.error('User or parking not found');
-                return;
-            }
-
-            const dto: Reservation = {
-                id: null,
-                userId: selectedUser.id,
-                parkingId: selectedParking.id,
-                username: selectedUser.username,
-                userEmail: selectedUser.email,
-                parkingName: selectedParking.name,
-                quantity: values.quantity,
-                startDate: values.startDate!,
-                endDate: values.endDate!
-            };
-
-            
-
-
-            this.reservationService.create(dto).subscribe({
-                next: () => {
-                    if (this.isAdmin) {
-                        this.router.navigate(['/reservation/list'])
-                    }
-                    else {
-                        this.router.navigate(['/my-reservations'])
-                    }
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-
-            }
-        )
-        } else {
-            // Update
-
-            const reservation = this.reservation;
-
-            if (!reservation) {
-                throw new Error('Réservation introuvable');
-            }
-
-            const dto: Reservation = {
-                id: reservation.id,
-                userId: reservation.userId,
-                parkingId: reservation.parkingId,
-                username: reservation.username,
-                userEmail: reservation.userEmail,
-                parkingName: reservation.parkingName,
-                quantity: values.quantity,
-                startDate: values.startDate!,
-                endDate: values.endDate!
-            };
-
-
-            this.reservationService.update(this.reservationId, dto).subscribe({
-                next: () => {
-                    if (this.isAdmin) {
-                        this.router.navigate(['/reservation/list'])
-                    }
-                    else {
-                        this.router.navigate(['/my-reservations'])
-                    }
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-            });
-        }
+    if (this.isReservationLocked()) {
+        return;
     }
 
-    private loadCreationData(): void {
+    // Actualise la validation de la date de début.
+    this.reservationForm.controls.startDate.updateValueAndValidity();
 
-        //Preselect parking if parking id provided
-        if (this.parkingId !== null) {
+    if (this.reservationForm.invalid) {
+      this.reservationForm.markAllAsTouched();
+      return;
+    }
+
+    const values = this.reservationForm.getRawValue();
+
+    if (
+      values.quantity === null ||
+      !values.startDate ||
+      !values.endDate
+    ) {
+      return;
+    }
+
+    const startDateIso = this.toIsoDate(values.startDate);
+    const endDateIso = this.toIsoDate(values.endDate);
+
+    this.isSaving.set(true);
+
+    if (this.reservationId === null) {
+
+      // CREATE RESERVATION
+
+      const selectedUser = this.users().find(
+        user => user.id === values.userId
+      );
+
+      const selectedParking = this.parkings().find(
+        parking => parking.id === values.parkingId
+      );
+
+      if (!selectedUser || !selectedParking) {
+        this.isSaving.set(false);
+        console.error('User or parking not found');
+        return;
+      }
+
+      const dto: Reservation = {
+        id: null,
+        userId: selectedUser.id,
+        parkingId: selectedParking.id,
+        username: selectedUser.username,
+        userEmail: selectedUser.email,
+        parkingName: selectedParking.name,
+        quantity: values.quantity,
+        startDate: startDateIso,
+        endDate: endDateIso
+      };
+
+      this.reservationService.create(dto).subscribe({
+
+        next: () => {
+          this.isSaving.set(false);
+
+          if (this.isAdmin) {
+            this.router.navigate(['/reservation/list']);
+          } else {
+            this.router.navigate(['/my-reservations']);
+          }
+        },
+
+        error: (httpError: HttpErrorResponse) => {
+          this.isSaving.set(false);
+          this.apiErrorService.handleError(httpError);
+        }
+
+      });
+
+    } else {
+
+      // UPDATE RESERVATION
+
+      const reservation = this.reservation;
+
+      if (!reservation) {
+        this.isSaving.set(false);
+        console.error('Réservation introuvable');
+        return;
+      }
+
+      const dto: Reservation = {
+        id: reservation.id,
+        userId: reservation.userId,
+        parkingId: reservation.parkingId,
+        username: reservation.username,
+        userEmail: reservation.userEmail,
+        parkingName: reservation.parkingName,
+        quantity: values.quantity,
+        startDate: startDateIso,
+        endDate: endDateIso
+      };
+
+      this.reservationService.update(this.reservationId, dto).subscribe({
+
+        next: () => {
+          this.isSaving.set(false);
+
+          if (this.isAdmin) {
+            this.router.navigate(['/reservation/list']);
+          } else {
+            this.router.navigate(['/my-reservations']);
+          }
+        },
+
+        error: (httpError: HttpErrorResponse) => {
+          this.isSaving.set(false);
+          this.apiErrorService.handleError(httpError);
+        }
+
+      });
+    }
+  }
+
+  private loadCreationData(): void {
+
+    // Préselection du parking si un identifiant est fourni.
+    if (this.parkingId !== null) {
+
+      this.reservationForm.patchValue({
+        parkingId: this.parkingId
+      });
+
+      this.reservationForm.controls.parkingId.disable();
+    }
+
+    // Chargement des utilisateurs.
+    if (this.isAdmin) {
+
+      this.userService.getAll().subscribe({
+
+        next: page => {
+          this.users.set(page.content);
+
+          if (this.userId !== null) {
             this.reservationForm.patchValue({
-                parkingId: this.parkingId
+              userId: this.userId
             });
-            this.reservationForm.get('parkingId')?.disable();
+          }
+        },
+
+        error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
         }
 
-        // Retrieve users depending on role
-        if (this.isAdmin) {
+      });
 
-            this.userService.getAll().subscribe({
-                next: page => {
-                    this.users.set(page.content);
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-            });
+    } else {
 
-            if (this.userId !== null){
-                this.reservationForm.patchValue({userId: this.userId})
-            }
+      this.authService.getMe().subscribe({
 
+        next: user => {
+          this.users.set([user]);
 
-        } else {
+          this.reservationForm.patchValue({
+            userId: user.id
+          });
 
-            this.authService.getMe().subscribe({
-                next: user => {
-                    this.users.set([user]);
+          this.reservationForm.controls.userId.disable();
+        },
 
-                    this.reservationForm.patchValue({
-                        userId: user.id,
-                        // si le parametre existe mettre a jour le form pour le parking
-                    });
-                    this.reservationForm.get('userId')?.disable();
-                    
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-            });
-
+        error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
         }
 
-        // Retrieve all parkings
-        this.bikeParkingLotService.getAll().subscribe({
-            next: page => {
-                this.parkings.set(page.content);
-            },
-            error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-        });
-
-
+      });
     }
 
-    private loadReservationData(id: number): void {
+    // Chargement des parkings.
+    this.bikeParkingLotService.getAll().subscribe({
 
-        if (this.isAdmin) {
+      next: page => {
+        this.parkings.set(page.content);
+      },
 
-            this.reservationService.getById(id).subscribe({
-                next: reservation => {
+      error: (httpError: HttpErrorResponse) => {
+        this.apiErrorService.handleError(httpError);
+      }
 
-                    this.reservation = reservation;
+    });
+  }
 
-                    if (reservation.userId !== null) {
+  private loadReservationData(id: number): void {
 
-                        this.userService.getById(reservation.userId).subscribe({
-                            next: user => {
-                                this.reservationUserName.set(user.username);
-                                this.reservationUserEmail.set(user.email);
-                            },
-                            error: (httpError: HttpErrorResponse) => {
-                                this.apiErrorService.handleError(httpError);
-                            }
-                        });
+    if (this.isAdmin) {
 
-                    }
+      this.reservationService.getById(id).subscribe({
 
-                    this.patchReservationForm(reservation);
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
+        next: reservation => {
+
+          this.reservation = reservation;
+
+          if (reservation.userId !== null) {
+
+            this.userService.getById(reservation.userId).subscribe({
+
+              next: user => {
+                this.reservationUserName.set(user.username);
+                this.reservationUserEmail.set(user.email);
+              },
+
+              error: (httpError: HttpErrorResponse) => {
+                this.apiErrorService.handleError(httpError);
+              }
+
             });
+          }
 
-        } else {
+          this.patchReservationForm(reservation);
+        },
 
-            this.authService.getMe().subscribe({
-                next: userMe => {
-
-                    this.reservation = userMe.reservations.find(
-                        reservation => reservation.id === id
-                    ) ?? null;
-
-                    if (!this.reservation) {
-                        console.error('Reservation not found');
-                        return;
-                    }
-
-                    this.reservationUserName.set(userMe.username);
-                    this.reservationUserEmail.set(userMe.email);
-
-                    this.patchReservationForm(this.reservation);
-                },
-                error: (httpError: HttpErrorResponse) => {
-                    this.apiErrorService.handleError(httpError);
-                }
-            });
-
+        error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
         }
+
+      });
+
+    } else {
+
+      this.authService.getMe().subscribe({
+
+        next: userMe => {
+
+          this.reservation = userMe.reservations.find(
+            reservation => reservation.id === id
+          ) ?? null;
+
+          if (!this.reservation) {
+            console.error('Reservation not found');
+            return;
+          }
+
+          this.reservationUserName.set(userMe.username);
+          this.reservationUserEmail.set(userMe.email);
+
+          this.patchReservationForm(this.reservation);
+        },
+
+        error: (httpError: HttpErrorResponse) => {
+          this.apiErrorService.handleError(httpError);
+        }
+
+      });
     }
+  }
 
-    private patchReservationForm(reservation: Reservation): void {
+  private patchReservationForm(reservation: Reservation): void {
+  this.reservationForm.patchValue({
+    userId: reservation.userId,
+    parkingId: reservation.parkingId,
+    quantity: reservation.quantity,
+    startDate: this.toLocalDate(reservation.startDate),
+    endDate: this.toLocalDate(reservation.endDate)
+  });
 
-        this.reservationForm.patchValue({
-            userId: reservation.userId,
-            parkingId: reservation.parkingId,
-            quantity: reservation.quantity,
-            startDate: reservation.startDate.slice(0, 16),
-            endDate: reservation.endDate.slice(0, 16)
-        });
+  // Une réservation n'est plus modifiable dès qu'elle a commencé.
+  const startTimestamp = new Date(reservation.startDate).getTime();
 
-    }
+  const isLocked =
+    !Number.isFinite(startTimestamp) || startTimestamp <= Date.now();
+
+  this.isReservationLocked.set(isLocked);
+
+  if (isLocked) {
+    this.reservationForm.disable();
+  }
+}
 }
