@@ -60,7 +60,7 @@
 
             <!-- BOOK BUTTON -->
             <ng-container matColumnDef="book">
-                <th mat-header-cell *matHeaderCellDef> Actions </th>
+                <th mat-header-cell *matHeaderCellDef> Book </th>
 
                 <td mat-cell *matCellDef="let element">
                     <button
@@ -76,7 +76,7 @@
             <!-- DELETE BUTTON -->
             @if (isAdmin) {
                 <ng-container matColumnDef="delete">
-                    <th mat-header-cell *matHeaderCellDef> Actions </th>
+                    <th mat-header-cell *matHeaderCellDef> Delete </th>
 
                     <td mat-cell *matCellDef="let element">
                         <button
